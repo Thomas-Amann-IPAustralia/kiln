@@ -3,13 +3,13 @@
 For the next Claude Code session. Read [`CLAUDE.md`](../CLAUDE.md) first. Build only what Tom
 asks for next; nothing that spends money is approved beyond the $2 second-opinion budget.
 
-**Status (2026-11-20):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
-are built. Slices 1 to 3 (D-011 to D-013) are merged to `main`, in pull requests #3 and #4.
-Slice 4 (D-014) is on branch `ccr-49ba9493-yakuik`, not yet merged; no pull request is open.
-`main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
-which checks it requires is unverified.
+**Status (2026-12-02):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
+are built and merged to `main`: slices 1 to 3 (D-011 to D-013) in pull requests #3 and #4, slice
+4 (D-014) in pull request #5. A simpler way to record Tom's approvals is suggested and viewed
+favourably by Tom, not adopted (D-015). `main` is protected by a ruleset Tom added (ADR-0028);
+this session cannot read its settings, so which checks it requires is unverified.
 
-**Next free decision number: D-015**
+**Next free decision number: D-016**
 
 ## Where things stand
 
@@ -144,16 +144,6 @@ which checks it requires is unverified.
 
 ## For Tom
 
-Slice 4 is built (D-014). When you are ready, ask for a pull request. It changes the control
-plane, which you review when you merge: a `verifier` section in `config/kiln.yaml`, two new
-entries in `config/dismissals.yaml`, each with its reason, and the scope lines in `CLAUDE.md` and
-`AGENTS.md`.
-
-**`main`'s scanner job will fail on its next run** until this branch is merged, on a new advisory
-against Semgrep's own `mcp` (CVE-2026-115563, published 2026-11-19). This branch dismisses it,
-with the evidence that `semgrep scan` never loads the code concerned. Nothing is needed unless you
-disagree.
-
 **For the next step.**
 
 1. **Slice 5 or slice 9 next?** Slice 5 is the sandbox the verifier and the loop run in. It runs
@@ -177,6 +167,12 @@ disagree.
    for approvals and the verifier's key from (b) for passes, decided now and built before the
    first unattended loop.* It can be undone. Without an answer, loops stay watched (HITL) and
    nothing runs unattended. (D-014)
+   - **Suggested use of (a), which you viewed favourably on 2026-12-02 (D-015), not adopted.**
+     An agent opens a pull request holding only the card; you approve it with GitHub's own
+     Approve, your answer written in the review in your own words, and merge. `kiln approvals`
+     keeps the hash and lapse checks and stops rebuilding approvals from history and from an
+     agent's copy of your chat reply. Unchecked: whether cloud sessions can push as an identity
+     other than yours. Adopting it needs a card that supersedes the parts of ADR-0028 it changes.
 
 **These can wait.** Nothing is built on them until you answer.
 

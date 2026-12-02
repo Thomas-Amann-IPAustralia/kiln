@@ -921,3 +921,58 @@ the handover records.
 **Consequences.** Slice 5's sandbox becomes a second runner beside `local`, behind the same
 `CommandRunner` interface. Slice 6 runs the verifier in a clone of its own and commits the record
 when the loop is done. Handover open item 8 closes: G3 no longer trusts a hand-written build record.
+
+## D-015 — A simpler way to record Tom's approvals: suggested, viewed favourably by Tom, not adopted (2026-12-02)
+
+**Context.** Tom asked whether the decision and approval process is sensible: "Besides the
+known limits it seems like an odd method of implementing a change to me." Today (ADR-0028,
+D-011) Tom answers a decision card in chat, an agent writes his words into the card, and his
+merge of the pull request that holds it is the approval. `kiln approvals` works out from `main`'s
+first-parent history which cards his merges approved.
+
+**What was found (Claude; a self-review, not an independent one).**
+
+- **Sound.** An approval names the exact versions it rests on, by hash, and lapses loudly if
+  they change. Git is the one record, with no extra service.
+- **Odd.**
+  1. *Tom decides twice, and an agent writes down the first.* The chat answer is the real
+     decision; the merge approves an agent's copy of it, which on a phone he cannot practically
+     check against the card.
+  2. *A merge approves the whole pull request,* not only the card in it.
+  3. *While agents act on GitHub as Tom, the merge adds little beyond the decision log,* as
+     ADR-0028 says. `kiln approvals` rebuilds approvals from history, reports a rebase merge as a
+     lapse (D-011), and cannot run in CI (handover open item 9).
+  4. *It works around one shared GitHub identity.* GitHub's own pull-request approval cannot be
+     used, because GitHub does not let an author approve their own pull request, and every pull
+     request is opened under Tom's account.
+
+**The suggestion.** Take option (a) of handover item 2, a separate GitHub identity for agents
+(a GitHub App or a second account), and use GitHub's own review as the approval:
+
+- an agent opens a pull request that holds only the card: the question, the options and the
+  hashes of what it rests on;
+- Tom presses GitHub's Approve, writes his answer in the review in his own words, and merges;
+- `kiln approvals` keeps the hash and lapse checks, and checks that the card's pull request
+  carries Tom's approving review, in place of reading approvals from history and from an agent's
+  transcription.
+
+The verifier's records (a ticket's pass) are not covered by this. For them the earlier
+recommendation stands: a key no agent's credentials reach, option (b) of the same item (D-014).
+
+**Decision (Tom: direction, not adoption).** Tom viewed the suggestion favourably and asked for
+it to be noted as a suggested solution. Nothing is adopted: ADR-0028, the card format,
+`kiln approvals` and `CLAUDE.md` are unchanged. Adopting it needs a card that supersedes the parts
+of ADR-0028 it changes, decided with handover item 2.
+
+**Not checked.**
+
+- Whether Claude Code's cloud sessions can push to GitHub as an identity other than Tom's
+  (unknown). The suggestion depends on it.
+- What reading a pull request's reviews would need. It would make `kiln approvals` depend on
+  GitHub's API, where today it reads only git, and its tests would need recorded responses in
+  place of real repositories (inferred).
+
+**Spend:** $0.
+
+**Consequences.** Handover item 2 carries the suggestion as the recommendation for approvals.
+It reopens when Tom answers item 2, and must be settled before any loop runs unattended.
