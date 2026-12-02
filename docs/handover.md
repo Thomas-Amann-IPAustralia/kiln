@@ -6,11 +6,11 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 **Status (2026-12-02):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
 are built and merged to `main`: slices 1 to 3 (D-011 to D-013) in pull requests #3 and #4, slice
 4 (D-014) in pull request #5. A simpler way to record Tom's approvals is suggested and viewed
-favourably by Tom, not adopted (D-015); sessions cannot use GitHub as anyone but Tom (D-016).
-`main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
-which checks it requires is unverified.
+favourably by Tom, not adopted (D-015); sessions cannot use GitHub as anyone but Tom, and their
+merges look exactly like his (D-016, D-017). `main` is protected by a ruleset Tom added
+(ADR-0028); this session cannot read its settings, so which checks it requires is unverified.
 
-**Next free decision number: D-017**
+**Next free decision number: D-018**
 
 ## Where things stand
 
@@ -178,11 +178,15 @@ which checks it requires is unverified.
      another identity.** So you cannot press Approve on a card's pull request a session opened,
      unless agents' sessions run under a second claude.ai account connected to a second GitHub
      account, which costs a second Claude subscription. Kiln's own loops in Modal are not limited
-     this way: they can have their own GitHub App. GitHub already labels what sessions do ("via
-     the claude app"); your merges carry no label. *Recommended: let a session test, on a
-     throwaway private repository, whether a merge through the app is labelled too. If it is,
-     `kiln approvals` can flag any card merged that way.* Free; needs your yes to create the
-     repository and let an agent merge there.
+     this way: they can have their own GitHub App.
+   - **Tested (D-017): an agent's merge looks exactly like yours.** On a throwaway repository,
+     with your leave, a session merged a pull request: same account, no app label, same author,
+     same GitHub signature. Nothing on GitHub can tell or stop an approval by a session that holds
+     your account. *Recommended: give the unattended loops their own GitHub App before they run,
+     which is what ADR-0028 asks; keep the rule for Claude Code sessions, which you start and
+     watch; take the second account only if you want D-015's Approve button, as a money
+     decision.* Can be undone. The throwaway repository,
+     `Thomas-Amann-IPAustralia/throwaway-kiln-merge-label-test`, is yours to delete.
 
 **These can wait.** Nothing is built on them until you answer.
 

@@ -1022,3 +1022,40 @@ agents' sessions from that login.
 **Spend:** $0.
 
 **Consequences.** Handover item 2 carries these findings. D-015's open question is answered.
+
+## D-017 — Tested: an agent's merge through the Claude app looks exactly like Tom's (2026-12-02)
+
+**Context.** D-016 found that GitHub labels the pull requests a Claude Code session opens as
+made through the Claude app, and recommended testing whether a merge is labelled too. Tom agreed,
+and asked that the repository be clearly named as a throwaway.
+
+**What was done (Claude, with Tom's leave).** A private repository,
+`Thomas-Amann-IPAustralia/throwaway-kiln-merge-label-test`, its description and README saying it
+is a throwaway test, safe to delete. A session pushed a branch, opened pull request #1 and merged
+it through GitHub's API with a merge commit, the way Tom merges. No agent merged anything in
+Kiln.
+
+**Result (observed).** The merge is indistinguishable from Tom's merge of Kiln's pull request
+#5. In both: the `merged` event's actor is Tom's account, with no app label, in the events and
+the timeline; `merged_by` is Tom; the merge commit's author is Tom's name and address, its
+committer GitHub, and its signature GitHub's, verified. Only the pull request's opening carries
+the label (`performed_via_github_app: claude`).
+
+**What it means.** While Claude Code sessions use Tom's GitHub account, nothing GitHub records
+can tell an approval made by a session from one made by Tom, and nothing GitHub enforces can stop
+it. D-016's interim idea, flagging card merges by the label, does not work. Real separation needs
+one of: agents' sessions under a second claude.ai account and a second GitHub account (a second
+Claude subscription); or approvals signed with a key that never enters a cloud session.
+
+**Recommendation (for Tom, with handover item 2).** Give the unattended loops their own GitHub
+App before they run: they are what ADR-0028's limit is about, and they run in Modal with whatever
+credential Kiln gives them (D-016). Keep the rule for Claude Code sessions, which Tom starts and
+watches. Take the second account only if Tom wants D-015's form, with GitHub's Approve; that is a
+money decision. D-015 stays a suggestion.
+
+**Decision (Claude; a finding).** Nothing is adopted or built. The throwaway repository is left
+for Tom to delete: deleting it is irreversible, and he did not ask for it.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 2 carries the result and the revised recommendation.
