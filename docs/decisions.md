@@ -976,3 +976,49 @@ of ADR-0028 it changes, decided with handover item 2.
 
 **Consequences.** Handover item 2 carries the suggestion as the recommendation for approvals.
 It reopens when Tom answers item 2, and must be settled before any loop runs unattended.
+
+## D-016 — Claude Code's cloud sessions act on GitHub as Tom and cannot be given another identity; GitHub labels what they do (2026-12-02)
+
+**Context.** D-015's suggestion depends on agents using GitHub under an identity other than
+Tom's. Tom asked for that to be checked.
+
+**Found (Claude).**
+
+1. **A cloud session's GitHub identity is Tom's account** (observed). `gh api user` answers
+   `Thomas-Amann-IPAustralia`, a user, not an app. The remote holds no credential; the session's
+   proxy adds it. Every push, branch and pull request in the repository's event history is
+   Tom's account. The `Claude` author on commits is only text in the commit.
+2. **It cannot be changed from inside a session** (authoritative: the platform's own tools and
+   pages). A session's GitHub access comes from the claude.ai account's GitHub connection, and a
+   key saved on the environment is not used for GitHub. A session cannot push as a GitHub App or
+   a second account.
+3. **GitHub already labels what sessions do** (observed). Pull requests #2 to #5, which sessions
+   opened, carry `performed_via_github_app: claude`; Tom's four merges carry none. So an agent's
+   action can be told from Tom's after the fact, though not prevented. Not checked: whether a
+   merge made through the app is labelled the same way. Checking needs an agent to merge, which
+   this repository forbids (ADR-0028); a throwaway repository would do, with Tom's leave.
+4. **Kiln's own loops are not limited this way** (inferred). The swarm runs in Modal
+   (ADR-0014) with whatever credential Kiln gives it, so it can push as a GitHub App of Kiln's
+   own. The limit applies to Claude Code sessions, such as the build session, not to the loops.
+
+**What it means for D-015.** GitHub does not let a pull request's author approve it, and a
+card's pull request is opened by a Claude Code session, so as Tom. Tom cannot approve it with
+GitHub's Approve unless agents' sessions run under a second claude.ai account connected to a
+second GitHub account, a machine account (GitHub's terms allow one per person: assumed, to check
+at source). That costs a second Claude subscription, which is Tom's to decide, and he would start
+agents' sessions from that login.
+
+**Recommendation (for Tom, with handover item 2).**
+
+- **The loops:** their own GitHub App identity, as option (a) said. Nothing found stops it.
+- **Claude Code sessions, for now:** test on a throwaway private repository whether GitHub
+  labels a merge made through the Claude app (free, minutes, needs Tom's leave to create the
+  repository and let an agent merge there). If it does, `kiln approvals` can flag any card
+  whose merge carries the label: detection, not prevention.
+- **D-015's form, with GitHub's Approve,** waits on the second account.
+
+**Decision (Claude; a finding).** Nothing is adopted or built.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 2 carries these findings. D-015's open question is answered.

@@ -6,10 +6,11 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 **Status (2026-12-02):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
 are built and merged to `main`: slices 1 to 3 (D-011 to D-013) in pull requests #3 and #4, slice
 4 (D-014) in pull request #5. A simpler way to record Tom's approvals is suggested and viewed
-favourably by Tom, not adopted (D-015). `main` is protected by a ruleset Tom added (ADR-0028);
-this session cannot read its settings, so which checks it requires is unverified.
+favourably by Tom, not adopted (D-015); sessions cannot use GitHub as anyone but Tom (D-016).
+`main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
+which checks it requires is unverified.
 
-**Next free decision number: D-016**
+**Next free decision number: D-017**
 
 ## Where things stand
 
@@ -171,8 +172,17 @@ this session cannot read its settings, so which checks it requires is unverified
      An agent opens a pull request holding only the card; you approve it with GitHub's own
      Approve, your answer written in the review in your own words, and merge. `kiln approvals`
      keeps the hash and lapse checks and stops rebuilding approvals from history and from an
-     agent's copy of your chat reply. Unchecked: whether cloud sessions can push as an identity
-     other than yours. Adopting it needs a card that supersedes the parts of ADR-0028 it changes.
+     agent's copy of your chat reply. Adopting it needs a card that supersedes the parts of
+     ADR-0028 it changes.
+   - **Checked (D-016): Claude Code's cloud sessions act on GitHub as you and cannot be given
+     another identity.** So you cannot press Approve on a card's pull request a session opened,
+     unless agents' sessions run under a second claude.ai account connected to a second GitHub
+     account, which costs a second Claude subscription. Kiln's own loops in Modal are not limited
+     this way: they can have their own GitHub App. GitHub already labels what sessions do ("via
+     the claude app"); your merges carry no label. *Recommended: let a session test, on a
+     throwaway private repository, whether a merge through the app is labelled too. If it is,
+     `kiln approvals` can flag any card merged that way.* Free; needs your yes to create the
+     repository and let an agent merge there.
 
 **These can wait.** Nothing is built on them until you answer.
 
