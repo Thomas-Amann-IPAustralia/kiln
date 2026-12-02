@@ -921,3 +921,60 @@ the handover records.
 **Consequences.** Slice 5's sandbox becomes a second runner beside `local`, behind the same
 `CommandRunner` interface. Slice 6 runs the verifier in a clone of its own and commits the record
 when the loop is done. Handover open item 8 closes: G3 no longer trusts a hand-written build record.
+
+## D-015 — `internal` names a kind of information, not information Kiln could not reach; and where "Tom adds this by hand" belongs (2026-12-02)
+
+**Context.** Tom read that the profile's data kinds include `internal` because information was
+"not published or listed", and said that is untrue: the information was inaccessible because its
+providers block automated access. He asked for a category in the intake list for information he
+adds to a project himself, by fetching it as a person and uploading it.
+
+**What `internal` means** (rule, `kiln.profile`). `data_touched` answers one question: what kind
+of information the solution handles, because that decides which obligations apply (ADR-0023; the
+Governance proposal's intake "Data" row). `internal` is official information its owner has not
+published, with none of the list's other kinds: in the synthetic sample brief, an intranet
+procedures manual. It says nothing about whether Kiln could reach a source. A published page that
+refuses automated access is `public`.
+
+**Correction to D-011 item 4.** It said "drafting the sample briefs showed that most government
+information is neither published nor any of that list's kinds". Three synthetic briefs show
+nothing about most government information; the claim overreached, and its "neither published nor
+any of that list's kinds" reads, out of context, as a finding about some real information. What
+drafting showed (observed, `evals/sample-briefs/`): one of the three briefs, the procedures manual
+assistant, had no true answer in the list, because its manual is unpublished and holds none of the
+listed kinds. `public` was added by the same reasoning for published information; no brief uses it
+yet (inferred). D-011 records nothing fetched to write the briefs; they are synthetic and describe
+no real service. The docstring of `DataKind` is reworded so that it cannot be read as being about
+access.
+
+**Tom's need is real, and belongs on each source** (recommendation; Tom decides). A page Tom
+downloads by hand is still public, personal or internal information, with that kind's
+obligations; how it reached Kiln is a second fact. It is a fact about one source, not the whole
+solution: a solution can draw some sources by fetch and others from Tom. Three parts of the design
+need it:
+
+- **The source record** (glossary *Source*; build plan step 6, "register the source") should say
+  how the source reaches Kiln: fetched by an agent, or added by Tom, with why (for example, the
+  provider refuses automated access) and when he last fetched it. It is the "who made it and how"
+  of D-005's R4 origin manifest, which awaits Tom's ruling.
+- **The change monitor** (phase 2) fetches registered sources on a schedule. For a source Tom
+  adds, it should ask him to fetch it again instead.
+- **The Researcher's charter** allows "Playwright only as an escalation when plain fetching fails".
+  Against a measure that refuses automated access, that escalation would be working around the
+  provider's measure. Recommended: an agent that meets such a measure stops, does not work around
+  it, and adds the source to a list in the handover for Tom to fetch. This is a rule on what an
+  agent may do, so it is Tom's (`AGENTS.md`), and it amends a line of the charter.
+
+| Option | What it costs or changes |
+| --- | --- |
+| (a) A data kind, such as `added_by_tom`, as asked | An hour now. Mixes two questions: every such source would need its real kind beside it, the Governance Guru's rules keyed on kinds would have to skip it, and it cannot say which source Tom adds. |
+| **(b) A fact on each source, and the stop rule (recommended)** | Nothing to build now. The field is part of the source record's first schema, when the ingestion path registers sources; the rule is one line in `AGENTS.md` and one in the Researcher's charter, in their own commit after Tom's yes. |
+| (c) Leave it to the Governance Guru's refinement in phase 2 | Nothing now; the rule on blocked sites waits too. |
+
+Either way it can be undone. Without an answer nothing changes: no agent fetches a source in
+phase 0.
+
+**Spend:** $0.
+
+**Consequences.** The handover's open item on the data kinds names this entry, and "For Tom"
+carries the decision. Nothing is built on it until Tom answers.

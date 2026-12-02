@@ -33,11 +33,17 @@ class Audience(StrEnum):
 
 
 class DataKind(StrEnum):
-    """What data the solution touches. The list is the Governance proposal's intake "Data"
-    row, with two added so that every solution has a true answer: `public` for published
-    information and `internal` for unpublished information that is none of the other kinds.
-    It states what the solution touches; classification itself is set by the information
-    owner (ADR-0005). The Governance Guru refines this list in phase 2."""
+    """What kind of information the solution handles, which decides the obligations that
+    apply. The list is the Governance proposal's intake "Data" row, with two added so that
+    every solution has a true answer: `public` for information its owner has published, and
+    `internal` for official information its owner has not published that is none of the
+    other kinds, such as an intranet procedures manual.
+
+    It says nothing about how information reaches Kiln: a published page that refuses
+    automated access, which Tom fetches by hand, is still `public`. How each source arrives
+    is a fact about that source, not about the solution (D-015). Classification itself is
+    set by the information owner (ADR-0005). The Governance Guru refines this list in
+    phase 2."""
 
     PUBLIC = "public"
     INTERNAL = "internal"

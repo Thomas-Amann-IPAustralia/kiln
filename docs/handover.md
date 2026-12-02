@@ -3,13 +3,13 @@
 For the next Claude Code session. Read [`CLAUDE.md`](../CLAUDE.md) first. Build only what Tom
 asks for next; nothing that spends money is approved beyond the $2 second-opinion budget.
 
-**Status (2026-11-20):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
-are built. Slices 1 to 3 (D-011 to D-013) are merged to `main`, in pull requests #3 and #4.
-Slice 4 (D-014) is on branch `ccr-49ba9493-yakuik`, not yet merged; no pull request is open.
-`main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
+**Status (2026-12-02):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
+are built and merged to `main` (D-011 to D-014, pull requests #3 to #5). D-015, on branch
+`ccr-cf001a76-hz6sbe`, says what the data kind `internal` means and puts Tom's question about
+sources he adds by hand to him. `main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
 which checks it requires is unverified.
 
-**Next free decision number: D-015**
+**Next free decision number: D-016**
 
 ## Where things stand
 
@@ -120,7 +120,8 @@ which checks it requires is unverified.
    request Tom reviews. `kiln gates` and `kiln verify` read history the same way. Worth doing
    before slice 6, when a real solution starts to depend on them.
 10. **The data kinds in the profile** are the Governance proposal's list plus `public` and
-    `internal`. The Governance Guru refines them in phase 2; the grilling may rename them.
+    `internal`. They say what kind of information a solution handles, not how it reaches Kiln
+    (D-015). The Governance Guru refines them in phase 2; the grilling may rename them.
 11. **LangGraph's packages are held to uploads before 2026-11-04** in `pyproject.toml`. To
     upgrade one, move its date deliberately and review the lockfile diff (D-012). OSV-Scanner's
     scans of `uv.lock` have found no known vulnerability (D-013, D-014).
@@ -143,16 +144,6 @@ which checks it requires is unverified.
 13. **The ledger's lock needs POSIX** (Linux, macOS). Every machine Kiln runs on is one today.
 
 ## For Tom
-
-Slice 4 is built (D-014). When you are ready, ask for a pull request. It changes the control
-plane, which you review when you merge: a `verifier` section in `config/kiln.yaml`, two new
-entries in `config/dismissals.yaml`, each with its reason, and the scope lines in `CLAUDE.md` and
-`AGENTS.md`.
-
-**`main`'s scanner job will fail on its next run** until this branch is merged, on a new advisory
-against Semgrep's own `mcp` (CVE-2026-115563, published 2026-11-19). This branch dismisses it,
-with the evidence that `semgrep scan` never loads the code concerned. Nothing is needed unless you
-disagree.
 
 **For the next step.**
 
@@ -180,35 +171,45 @@ disagree.
 
 **These can wait.** Nothing is built on them until you answer.
 
-3. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
+3. **Sources you add by hand** (you raised it, 2026-12-02). `internal` is a kind of information
+   (unpublished, none of the other kinds), not a record of what Kiln could not reach; a published
+   page that blocks automated access is `public`. *Where should "Tom adds this by hand" be
+   recorded?* (a) a new data kind, as you asked; (b) on each source, as how it reaches Kiln
+   (fetched, or added by you, and why), with the change monitor asking you to fetch it again;
+   (c) leave it to the Governance Guru in phase 2. *Recommended: (b).* *And a rule:* an agent that
+   meets a site's block on automated access stops, never works around it, and adds the source to
+   a list here for you to fetch. *Recommended: yes;* it amends the Researcher's charter line
+   allowing Playwright "as an escalation when plain fetching fails". Both can be undone; without an
+   answer nothing changes. (D-015)
+4. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
    "tickets with passes flags". The passes now live in `build.yaml`, which only the verifier
    writes, so the file you approve at G2 never changes when a ticket passes. *Recommended: amend
    the line to say so.* (D-014)
-4. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
+5. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
    are marked *inferred*. Correct? The gates now run on that reading, plus three more inferred
    readings in D-012: G0 needs hypotheses covering D, V and F; G1 does not yet need the
    profile's `unknown`s resolved; G3 needs every ticket passing by the verifier's record. (D-003)
-5. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
+6. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
    originals. (D-003)
-6. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
+7. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
    slice 7; later an Anthropic key and `BRAVE_API_KEY`. (D-004)
-7. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
+8. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
    *Recommended: a new one.* (D-005 F1)
-8. **Four design rulings from D-005:** real-world results come back as de-identified
+9. **Four design rulings from D-005:** real-world results come back as de-identified
    aggregates (R2); provenance, not screening, guards tripwire 1 (R4); files are the record
    and Postgres an index (F2); and the reading of the charter's rules on silence (R5).
    *Recommended: yes to each.*
-9. **An allowance for exploration,** beyond slice 5's budget. $1.62 of the second-opinion
-   budget is unspent; it is kept for that purpose.
-10. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
+10. **An allowance for exploration,** beyond slice 5's budget. $1.62 of the second-opinion
+    budget is unspent; it is kept for that purpose.
+11. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
     dev, report on test". *Recommended: choose on dev, always.* (D-007)
-11. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
-12. **How you merge.** You used "Create a merge commit" for pull requests #2 to #4; keep to it,
+12. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
+13. **How you merge.** You used "Create a merge commit" for pull requests #2 to #5; keep to it,
     or "Squash and merge". "Rebase and merge" can make `kiln approvals` report an approval as
     lapsed when it is not: safe, but noise. The ruleset can allow only the first two. (D-011)
-13. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
+14. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
     evaluation set, or ask for changes. Needed before phase 1's first run, not before.
-14. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
+15. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
     (D-013)
     - *Trivy, which the charter names, shipped a malicious release in March 2026*
       (CVE-2026-33634) that stole CI credentials. Kiln builds a later version from source,
