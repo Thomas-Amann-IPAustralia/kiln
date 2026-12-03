@@ -5,15 +5,12 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 
 **Status (2026-12-03):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4, and
 9, of 9 are built. Slices 1 to 4 (D-011 to D-014) are merged to `main`, in pull requests #3 to
-#5. Merged into branch `ccr-b14e68eb-xhs7m3` for Tom's next pull request, from the branches that
-held them: slice 9 (D-015, `ccr-48174fb5-kwxmpb`), built on 2026-11-22 while slice 4's pull
-request was being merged; what the data kind `internal` means, and Tom's question about sources
-he adds by hand (D-016, `ccr-cf001a76-hz6sbe`); and a simpler way to record Tom's approvals,
-viewed favourably by Tom and not adopted, with the finding that sessions cannot use GitHub as
-anyone but Tom and that their merges look exactly like his (D-017 to D-019,
-`ccr-1ea0bdb1-mdkluu`). Tom chose slice 9 before slice 5 because he had no time yet to set up
-Modal, which slice 5 needs. `main` is protected by a ruleset Tom added (ADR-0028); this session
-cannot read its settings, so which checks it requires is unverified.
+#5. Slice 9 (D-015), D-016 to D-019 and the explainer were on four branches that `main` did not
+hold, with clashing decision numbers; they are merged and renumbered on branch
+`ccr-b14e68eb-xhs7m3`, for one pull request (D-020). Once Tom merges it, all six old branches
+are deleted. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal, which
+slice 5 needs; slice 5 is next. `main` is protected by a ruleset Tom added (ADR-0028); this
+session cannot read its settings, so which checks it requires is unverified.
 
 **For a reader who wants the whole picture on one page:**
 [`docs/kiln-explained.html`](kiln-explained.html), a self-contained explainer of what is built,
@@ -21,7 +18,7 @@ what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snaps
 this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
 D-015 to D-019, so it shows slice 9 as planned.
 
-**Next free decision number: D-020**
+**Next free decision number: D-021**
 
 ## Where things stand
 
@@ -176,8 +173,9 @@ D-015 to D-019, so it shows slice 9 as planned.
     environment** (D-015's flag). `www.digital.gov.au`, `www.protectivesecurity.gov.au`,
     `www.cyber.gov.au`, `www.finance.gov.au`, `www.naa.gov.au` and `www.industry.gov.au` fail
     upstream with network access unrestricted; OAIC and the Ombudsman serve bot challenges. In
-    slice 5, probe them from Modal, where the Researcher will run. Until each of the six keys is
-    checked at its source, the set is not ready to run.
+    slice 5, probe them from Modal, where the Researcher will run; what still refuses waits on
+    Tom's answer to "For Tom" item 5 (D-016, D-020). Until each of the six keys is checked at its
+    source, the set is not ready to run.
 15. **What slice 9 leaves for phase 1:** the runners for both sets, with the run-day check that
     refuses an unverified key or one older than 30 days; the judge's known-fault copies (SOP T9);
     Langfuse datasets (slice 7). The bytes each key was checked on are hashed, not stored: they
@@ -190,9 +188,19 @@ D-015 to D-019, so it shows slice 9 as planned.
 
 ## For Tom
 
+**This branch's pull request** holds D-015 to D-020 and the explainer, merged from four branches
+(D-020). It changes the control plane, which you review when you merge: `CLAUDE.md`'s scope,
+records table and slice-order line; one line of `AGENTS.md`; and first move 9's status in the
+build plan. It holds no card, so your merge approves nothing else. Once you merge it, the six old
+branches are deleted; D-020 lists their heads. *To stop it happening again* (D-020,
+recommended): a start-of-session step in `CLAUDE.md` that lists the branches `main` does not hold
+and takes the next free decision number above all of them, and an end-of-session step that
+merges `main` before the handover is written. It is a rulebook change, so yours to adopt.
+
 **For the next step.**
 
-1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session. It runs on Modal
+1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch's
+   pull request is merged,** or it starts from the old handover. It runs on Modal
    (modal.com), the cloud service the charter chose for running agent-written code (ADR-0007).
    It needs a Modal account and one API token from it, which comes as two values, a token ID and
    a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's docs). They are
@@ -259,10 +267,10 @@ D-015 to D-019, so it shows slice 9 as planned.
      charter line allowing Playwright "as an escalation when plain fetching fails".
      *Recommended: yes.*
    - *Together,* the rule rules out D-015's fallback, an agent session on your own computer, for
-     any site that refuses automated access by design. *Recommended:* in slice 5, check from
-     Modal whether the DTA, PSPF and ASD sites answer at all, a reachability check that works
-     around nothing; for any that still refuse, you save the pages by hand, and the keys are
-     checked against your copies, recorded as added by you.
+     any site that refuses automated access by design. *Recommended (D-020):* in slice 5, check
+     from Modal whether the DTA, PSPF and ASD sites answer at all, a reachability check that
+     works around nothing; for any that still refuse, you save the pages by hand, and the keys
+     are checked against your copies, recorded as added by you.
 
    Each can be undone. Without an answer nothing changes: no agent fetches a source in phase 0,
    and the golden set cannot run until its six keys are checked.

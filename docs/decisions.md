@@ -1231,3 +1231,81 @@ for Tom to delete: deleting it is irreversible, and he did not ask for it.
 **Spend:** $0.
 
 **Consequences.** Handover item 2 carries the result and the revised recommendation.
+
+## D-020 — The open branches merged into one pull request: D-015 to D-019 renumbered, and six branches to delete (2026-12-03)
+
+**Context.** Tom asked for a review of every open branch against `main`, so the next slices can
+start from a clean repository. Six branches were open and no pull request. Tom chose option (a):
+one pull request holding everything worth keeping, and every branch deleted once he merges it
+(Tom: direction).
+
+**Found (observed, 2026-12-03).**
+
+| Branch | Head | Held | Against `main` (`9f9a138`) |
+| --- | --- | --- | --- |
+| `claude/loving-johnson-8yysoc` | `2fd52adf8b64131539f6d4faa3140bbf3526508f` | D-001 to D-009 | Merged in pull request #2 |
+| `ccr-d620ebdd-x20kar` | `ef48597bfb10e4c460dcca6da187ee98eeed8ad5` | A handover update after pull request #3 | Not merged; every later handover replaces it |
+| `ccr-48174fb5-kwxmpb` | `84f930be617932c9da041b64cc447c6389307773` | Slice 9, as D-014 | 2 commits ahead, 6 behind; D-014 was slice 4's |
+| `ccr-cf001a76-hz6sbe` | `efb447ae8170bc581a9307bdf5ae206203898faf` | What `internal` means, as D-015 | 1 ahead; D-015 also on the next branch |
+| `ccr-1ea0bdb1-mdkluu` | `85db6f24acb459210dc41178699ba13e597b5704` | Approvals, as D-015 to D-017 | 3 ahead |
+| `ccr-f32207c8-cxwrp9` | `a5e01d48790c19acaa40e3ce0ab3a122aea86ccc` | The one-page explainer | 1 ahead |
+
+- **How slice 9 got lost.** Its session started at 03:22 UTC on 2026-11-22, one minute before
+  Tom merged pull request #5 (slice 4, D-014), from `main` as it stood before that merge. It
+  committed at 03:55 as D-014 without fetching `main` again. Every later session started from
+  `main`'s handover, which still asked "slice 5 or slice 9 next?", so none knew slice 9 was
+  built, and two sessions on 2026-12-02 each took D-015.
+- **Slice 9's code works on today's `main`:** merged with slice 4, lint, format and pyright are
+  clean and 378 tests pass (344 and 34). Its CI run failed only on CVE-2026-115563, which slice
+  4 had dismissed (D-014); the merge clears it.
+- **The order is fixed by the records check,** which refuses an entry dated before the one above
+  it: slice 9 (2026-11-22) must come before the two branches of 2026-12-02.
+
+**Decision (Claude; engineering inside Tom's direction).**
+
+1. **Merge, not rebase.** Each branch is merged into `ccr-b14e68eb-xhs7m3` with a merge commit,
+   so its commits keep their hashes. D-015 says both eval records were committed at `0ce6bd0`
+   before any run (SOP §12); a rebase would have left that hash pointing at nothing once its
+   branch is deleted. Once Tom merges, every commit of the four branches is in `main`'s history,
+   and deleting them loses nothing.
+2. **Renumbered, otherwise unchanged:** slice 9 is D-015, `internal` D-016, and the approvals
+   entries D-017 to D-019, with every reference between them, in the log, the handover, the
+   friction log, the build plan's first move 9 and `DataKind`'s docstring. The golden-questions
+   record names D-015 and is re-rendered: two lines change, and none of its questions, keys, pass
+   rule or thresholds. The baseline record is unchanged.
+3. **What the entries got wrong is corrected here, not by rewriting them.**
+   - *D-015's consequences* say slice 4 can be next, and its line in `CLAUDE.md` said "Tom chose
+     slice 9 before 4". Slice 4 was merged 32 minutes before D-015 was committed. Tom's choice
+     was slice 9 before slice 5, because he had no time yet to set up Modal; `CLAUDE.md` now
+     says so.
+   - *D-015's flag* recommends, as a fallback, checking the six unreachable keys from an agent
+     session on Tom's own computer. D-016's proposed rule, that an agent which meets a block on
+     automated access stops and never works around it, would rule that out for any site that
+     refuses agents by design, as OAIC's and the Ombudsman's bot challenges do. The handover puts
+     both to Tom as one question, with one recommendation: a reachability check from Modal in
+     slice 5, then Tom's own copies of any page a site still refuses (inferred: a request from
+     Modal works around nothing, since it is where the Researcher will run).
+   - *`main`'s handover* (2026-11-20) said slice 4 was unmerged and that `main`'s scanner job
+     would fail until it was. Both stopped being true at pull request #5; the handover is
+     rewritten as a whole.
+4. **The explainer is merged as written,** a dated snapshot at `9f9a138`. It predates D-015 to
+   D-019, so it shows slice 9 as planned; the handover says so.
+5. **Branches to delete once Tom merges:** all six. `ef48597`, on `ccr-d620ebdd-x20kar`, is the
+   one commit not merged: a handover that every later one replaces. Its hash is above; how long
+   GitHub keeps a commit no branch holds is unknown.
+
+**Recommendation (for Tom; a rulebook change, so his to adopt).** Add to `CLAUDE.md`'s start of
+every session: fetch, list the branches `main` does not hold (`git branch -r --no-merged
+origin/main`), and take the next free decision number above every number on them; and at the end,
+fetch `main` again and merge it before writing the handover. Either step would have caught this.
+Until then, **start slice 5's session only after this pull request is merged,** or it starts from
+the old handover and takes D-015 a third time.
+
+**Checked.** `make check` passes at each of the four merge commits and at this one: 378 tests,
+records agree. Every branch head but `ef48597` is an ancestor of this branch's head. **Not
+checked:** CI on this branch, until it is pushed.
+
+**Spend:** $0.
+
+**Consequences.** One pull request for Tom. Once he merges it, the six branches are deleted and
+the next session, slice 5, starts from `main` with D-021 free.
