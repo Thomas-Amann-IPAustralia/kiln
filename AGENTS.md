@@ -19,6 +19,9 @@ so leave each file as the example you would want copied.
 | **Policy and risk** | Anything that amends the charter or an ADR; security exceptions; what an agent may do |
 | **Shared infrastructure** | Choices that bind every agent: hosting, stores, tracing, providers |
 
+**Err on the side of less caution.** Add no new rule, gate or approval step unless a tripwire
+is at stake or Tom asks for it (D-023).
+
 **Stop the affected work and ask Tom** at any of these, and carry on with whatever they do not
 affect:
 

@@ -1411,3 +1411,28 @@ leave it out."
 **Spend:** $0.
 
 **Consequences.** Handover items 18 and 19 are closed; a new item 18 asks about the one sentence.
+
+## D-023 — Tom adopts "Err on the side of less caution" in `AGENTS.md` (2026-12-03)
+
+**Context.** D-022 offered one sentence for `AGENTS.md`. Tom: "I like your suggestion, please
+implement it as you've suggested EXCEPT for the last line 'When unsure, leave it out'. Agents
+aren't stupid. If they're really unsure or have questions I'm comfortable for them to be
+escalated appropriately."
+
+**Decision (Tom: adoption).** `AGENTS.md`, under "Authority and money", now says: "Err on the
+side of less caution. Add no new rule, gate or approval step unless a tripwire is at stake or Tom
+asks for it."
+
+**One change to the wording Tom approved (Claude; for Tom to reverse if he wants).** "Or
+question for Tom" is also left out. With it, the sentence would bar questions except at a
+tripwire, against Tom's note that genuine questions are escalated, and against the list of when
+to stop and ask him a few lines below; D-007 found the same clash in the charter's old rule 11.
+Questions still go to Tom as that list says.
+
+**Not covered.** The Council's experts follow the charter's "Rules every agent follows"
+(`docs/charter/operating-model.md`), not this file. The sentence reaches the Council's own
+projects only if it is added there too, a charter amendment for Tom.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 18 is closed; a new item 18 asks about the charter.
