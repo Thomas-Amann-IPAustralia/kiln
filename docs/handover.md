@@ -3,13 +3,22 @@
 For the next Claude Code session. Read [`CLAUDE.md`](../CLAUDE.md) first. Build only what Tom
 asks for next; nothing that spends money is approved beyond the $2 second-opinion budget.
 
-**Status (2026-11-20):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4 of 9
-are built. Slices 1 to 3 (D-011 to D-013) are merged to `main`, in pull requests #3 and #4.
-Slice 4 (D-014) is on branch `ccr-49ba9493-yakuik`, not yet merged; no pull request is open.
-`main` is protected by a ruleset Tom added (ADR-0028); this session cannot read its settings, so
-which checks it requires is unverified.
+**Status (2026-12-03):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4, and
+9, of 9 are built. Slices 1 to 4 (D-011 to D-014) are merged to `main`, in pull requests #3 to
+#5. Slice 9 (D-015), D-016 to D-019 and the explainer were on four branches that `main` did not
+hold, with clashing decision numbers; they are merged and renumbered on branch
+`ccr-b14e68eb-xhs7m3`, for one pull request (D-020). Once Tom merges it, all six old branches
+are deleted. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal, which
+slice 5 needs; slice 5 is next. `main` is protected by a ruleset Tom added (ADR-0028); this
+session cannot read its settings, so which checks it requires is unverified.
 
-**Next free decision number: D-015**
+**For a reader who wants the whole picture on one page:**
+[`docs/kiln-explained.html`](kiln-explained.html), a self-contained explainer of what is built,
+what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snapshot, not a record:
+this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
+D-015 to D-019, so it shows slice 9 as planned.
+
+**Next free decision number: D-021**
 
 ## Where things stand
 
@@ -17,14 +26,15 @@ which checks it requires is unverified.
   (the engineering bar, for any coding agent).
 - **The design:** [`docs/charter/`](charter/README.md) is the live charter, split from the
   seed by script. [`docs/adr/`](adr/README.md) holds ADR-0001 to ADR-0026, the seed's
-  Appendix A, and ADR-0027 to ADR-0030, adopted in D-008. `GLOSSARY.md` holds 65 terms: 56
-  seeded, three added in D-011, four in D-013 and two in D-014 (*verification step*, *verifier*).
+  Appendix A, and ADR-0027 to ADR-0030, adopted in D-008. `GLOSSARY.md` holds 67 terms: 56
+  seeded, three added in D-011, four in D-013, two in D-014 (*verification step*, *verifier*) and
+  two in D-015 (*golden question*, *single-session baseline*).
 - **The seeds** are sealed in `docs/repo-seeds/` with a hash manifest.
 - **Code:** `src/kiln/` has the config loader, `kiln doctor`, `kiln records check` and
   `render`, `kiln review`, `kiln approvals`, `kiln gates`, `kiln scan`, `kiln spend` and
-  `kiln verify`, with their tests (344). CI runs lint, format, pyright, tests, the records check,
-  gitleaks and the three scanners, on `main`, `claude/**` and `ccr-**` branches and on pull
-  requests.
+  `kiln verify`, and the eval records (`kiln.evals`), with their tests (378). CI runs lint,
+  format, pyright, tests, the records check, gitleaks and the three scanners, on `main`,
+  `claude/**` and `ccr-**` branches and on pull requests.
 - **Slice 1 (D-011):** the enums (`kiln.vocabulary`), the id formats (`kiln.ids`), the
   project profile (`kiln.profile`), decision records and their store
   (`kiln.decision_records`), decision cards (`kiln.cards`) and approvals read from history
@@ -58,11 +68,25 @@ which checks it requires is unverified.
   - *Dismissals:* now four. The two new ones are the verifier's step runner, which Semgrep flags
     for running commands that are not literals (that is its job), and CVE-2026-115563, a new high
     advisory against Semgrep's own `mcp` pin in code `semgrep scan` never loads (D-014).
+- **Slice 9 (D-015):** the first evaluation sets, drafts for Tom's approval.
+  - *The Researcher's golden questions,*
+    [`evals/golden-questions/researcher-first-slice.md`](../evals/golden-questions/researcher-first-slice.md):
+    20 questions over the charter's five families and three more, the charter's eight dated
+    claims first, each with a key, the points a complete answer covers and the sources it should
+    cite, and a pass rule (17 of 20, and four hard rules). **14 keys are verified at source; 6
+    are not,** because the DTA, PSPF and ASD sites refuse this cloud environment (open item 14).
+    The three charter claims that could be checked are supported. The injected page is in
+    `evals/golden-questions/pages/`.
+  - *The baseline protocol,*
+    [`evals/baseline/council-vs-single-session.md`](../evals/baseline/council-vs-single-session.md):
+    ADR-0029's two paths, what is held equal, ten measures, a blinded judge from another model
+    family, eight points per sample brief, and the rule, which is code (`kiln.evals.decide`).
+  - `kiln records check` refuses a question whose charter sentence has changed under it.
 - **Second opinion:** two OpenAI reviews of the docs, in `docs/reviews/2026-11-17-docs/`, for
   $0.38 of a $2 budget (D-007).
-- **Not built:** slices 5 to 9 of the approved order,
+- **Not built:** slices 5 to 8 of the approved order,
   [`docs/sketches/phase-0-shared-core.md`](sketches/phase-0-shared-core.md). Slice 5 (the
-  sandbox) needs Modal's secrets and a budget of cents; slice 9 (eval sets) needs neither.
+  sandbox) needs Modal's secrets and a budget of cents; slices 6 to 8 follow it in turn.
 - **Reusable pieces:**
   - `kiln.errors.KilnError`: the one-line, exit-code-2 failure every command uses.
   - `kiln.config`: strict Pydantic config; copy its pattern for new config sections.
@@ -83,6 +107,9 @@ which checks it requires is unverified.
   - `kiln.findings`: the finding format and its readers. A new scanner adds a reader here.
   - `tests/conftest.py`: the fixture that refuses sockets. `tests/solution.py`: a synthetic
     build contract and a loop's work on it.
+  - `kiln.evals`: golden sets and the baseline protocol. A new agent's first eval set is a new
+    `GoldenSet` file, not a new format. `decide` is the baseline's rule; phase 1's comparison
+    calls it, never a re-reading of the protocol.
   - `kiln review`: a spec in, a cached and costed answer out. Use it for the cross-provider
     reviewer before G2 (ADR-0026) rather than writing a second client.
 
@@ -120,7 +147,8 @@ which checks it requires is unverified.
    request Tom reviews. `kiln gates` and `kiln verify` read history the same way. Worth doing
    before slice 6, when a real solution starts to depend on them.
 10. **The data kinds in the profile** are the Governance proposal's list plus `public` and
-    `internal`. The Governance Guru refines them in phase 2; the grilling may rename them.
+    `internal`. They say what kind of information a solution handles, not how it reaches Kiln
+    (D-016). The Governance Guru refines them in phase 2; the grilling may rename them.
 11. **LangGraph's packages are held to uploads before 2026-11-04** in `pyproject.toml`. To
     upgrade one, move its date deliberately and review the lockfile diff (D-012). OSV-Scanner's
     scans of `uv.lock` have found no known vulnerability (D-013, D-014).
@@ -141,31 +169,46 @@ which checks it requires is unverified.
     - The `scanners` job builds two Go tools on every run (about six minutes). Cache them with
       `actions/cache` if the wait gets in the way.
 13. **The ledger's lock needs POSIX** (Linux, macOS). Every machine Kiln runs on is one today.
+14. **Six golden keys are unverified, and the Researcher's main sources refuse this cloud
+    environment** (D-015's flag). `www.digital.gov.au`, `www.protectivesecurity.gov.au`,
+    `www.cyber.gov.au`, `www.finance.gov.au`, `www.naa.gov.au` and `www.industry.gov.au` fail
+    upstream with network access unrestricted; OAIC and the Ombudsman serve bot challenges. In
+    slice 5, probe them from Modal, where the Researcher will run; what still refuses waits on
+    Tom's answer to "For Tom" item 5 (D-016, D-020). Until each of the six keys is checked at its
+    source, the set is not ready to run.
+15. **What slice 9 leaves for phase 1:** the runners for both sets, with the run-day check that
+    refuses an unverified key or one older than 30 days; the judge's known-fault copies (SOP T9);
+    Langfuse datasets (slice 7). The bytes each key was checked on are hashed, not stored: they
+    belong in R2 once slice 7 and Tom's ruling on D-005 F2 allow.
+16. **The eval sets are the keys.** The agent under test must not be able to read `evals/`
+    during a run, and read-only GitHub access to this repo would let it. The runner must scope
+    it out (a hard rule in the golden set). Once Tom approves a set, a card rests on its hash,
+    so any edit lapses the approval loudly; adding `/evals/` to CODEOWNERS would also ask for his
+    review on every change. A control-plane change, for a pull request when he wants it.
 
 ## For Tom
 
-Slice 4 is built (D-014). When you are ready, ask for a pull request. It changes the control
-plane, which you review when you merge: a `verifier` section in `config/kiln.yaml`, two new
-entries in `config/dismissals.yaml`, each with its reason, and the scope lines in `CLAUDE.md` and
-`AGENTS.md`.
-
-**`main`'s scanner job will fail on its next run** until this branch is merged, on a new advisory
-against Semgrep's own `mcp` (CVE-2026-115563, published 2026-11-19). This branch dismisses it,
-with the evidence that `semgrep scan` never loads the code concerned. Nothing is needed unless you
-disagree.
+**This branch's pull request** holds D-015 to D-020 and the explainer, merged from four branches
+(D-020). It changes the control plane, which you review when you merge: `CLAUDE.md`'s scope,
+records table and slice-order line; one line of `AGENTS.md`; and first move 9's status in the
+build plan. It holds no card, so your merge approves nothing else. Once you merge it, the six old
+branches are deleted; D-020 lists their heads. *To stop it happening again* (D-020,
+recommended): a start-of-session step in `CLAUDE.md` that lists the branches `main` does not hold
+and takes the next free decision number above all of them, and an end-of-session step that
+merges `main` before the handover is written. It is a rulebook change, so yours to adopt.
 
 **For the next step.**
 
-1. **Slice 5 or slice 9 next?** Slice 5 is the sandbox the verifier and the loop run in. It runs
-   on Modal (modal.com), the cloud service the charter chose for running agent-written code
-   (ADR-0007). It needs a Modal account and one API token from it, which comes as two values, a
-   token ID and a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's
-   docs). They are saved in the environment's settings or a secure form, never in chat. It also
-   needs a Kiln budget for its test runs. *Recommended: slice 5, with a $1 cap.* Modal's free plan
-   includes $30 of use a month, and lists CPU at about $0.00004 per core-second, roughly 14 cents
-   an hour (observed, modal.com/pricing, 2026-11-21); the exact sandbox rate is rechecked before
-   any run. Slice 9, the eval sets, needs neither, and can come first if you would rather not set
-   up Modal yet. (D-004, D-014)
+1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch's
+   pull request is merged,** or it starts from the old handover. It runs on Modal
+   (modal.com), the cloud service the charter chose for running agent-written code (ADR-0007).
+   It needs a Modal account and one API token from it, which comes as two values, a token ID and
+   a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's docs). They are
+   saved in the environment's settings or a secure form, never in chat. It also needs a Kiln
+   budget for its test runs in `config/kiln.yaml`: no budget, no paid call. *Recommended: a $1
+   cap.* Modal's free plan includes $30 of use a month, and lists CPU at about $0.00004 per
+   core-second, roughly 14 cents an hour (observed, modal.com/pricing, 2026-11-21); the exact
+   sandbox rate is rechecked before any run. (D-004, D-014)
 
 **Due now, blocking nothing in phase 0.**
 
@@ -177,38 +220,93 @@ disagree.
    for approvals and the verifier's key from (b) for passes, decided now and built before the
    first unattended loop.* It can be undone. Without an answer, loops stay watched (HITL) and
    nothing runs unattended. (D-014)
+   - **Suggested use of (a), which you viewed favourably on 2026-12-02 (D-017), not adopted.**
+     An agent opens a pull request holding only the card; you approve it with GitHub's own
+     Approve, your answer written in the review in your own words, and merge. `kiln approvals`
+     keeps the hash and lapse checks and stops rebuilding approvals from history and from an
+     agent's copy of your chat reply. Adopting it needs a card that supersedes the parts of
+     ADR-0028 it changes.
+   - **Checked (D-018): Claude Code's cloud sessions act on GitHub as you and cannot be given
+     another identity.** So you cannot press Approve on a card's pull request a session opened,
+     unless agents' sessions run under a second claude.ai account connected to a second GitHub
+     account, which costs a second Claude subscription. Kiln's own loops in Modal are not limited
+     this way: they can have their own GitHub App.
+   - **Tested (D-019): an agent's merge looks exactly like yours.** On a throwaway repository,
+     with your leave, a session merged a pull request: same account, no app label, same author,
+     same GitHub signature. Nothing on GitHub can tell or stop an approval by a session that holds
+     your account. *Recommended: give the unattended loops their own GitHub App before they run,
+     which is what ADR-0028 asks; keep the rule for Claude Code sessions, which you start and
+     watch; take the second account only if you want D-017's Approve button, as a money
+     decision.* Can be undone. The throwaway repository,
+     `Thomas-Amann-IPAustralia/throwaway-kiln-merge-label-test`, is yours to delete.
+
+**Before phase 1 runs anything.** None blocks slice 5.
+
+3. **Approve the Researcher's golden questions and their pass rule?** File
+   `evals/golden-questions/researcher-first-slice.md`. *Recommended: approve.* Six keys stay
+   unverified until item 5 is settled, so the set cannot run before then whatever you answer.
+   (D-015)
+4. **Approve the baseline protocol and its thresholds?** File
+   `evals/baseline/council-vs-single-session.md`: the Council wins only with no floor lost, a
+   10-point lead on points covered, 2 of 3 pairwise wins and no loss, at most 3 times the cost
+   and 2 times the time. *Recommended: approve, with one run per brief;* two runs per brief
+   would halve the chance one bad run decides a brief, at twice the cost. It runs on the three
+   sample briefs, so answering it answers item 16 too. (D-015)
+5. **Sources a site will not serve to an agent, and sources you add by hand.** Two findings meet
+   here.
+   - *Six golden keys are unverified* (D-015): the DTA, PSPF and ASD sites refuse this cloud
+     environment, and OAIC's and the Ombudsman's serve bot challenges (open item 14).
+   - *Where "you add this by hand" is recorded* (D-016; you raised it on 2026-12-02). `internal`
+     is a kind of information (unpublished, none of the other kinds), not a record of what Kiln
+     could not reach; a published page that blocks automated access is `public`. Options: (a) a
+     new data kind, as you asked; (b) on each source, as how it reaches Kiln (fetched, or added
+     by you, and why), with the change monitor asking you to fetch it again; (c) leave it to the
+     Governance Guru in phase 2. *Recommended: (b).*
+   - *A rule* (D-016): an agent that meets a site's block on automated access stops, never works
+     around it, and adds the source to a list here for you to fetch. It amends the Researcher's
+     charter line allowing Playwright "as an escalation when plain fetching fails".
+     *Recommended: yes.*
+   - *Together,* the rule rules out D-015's fallback, an agent session on your own computer, for
+     any site that refuses automated access by design. *Recommended (D-020):* in slice 5, check
+     from Modal whether the DTA, PSPF and ASD sites answer at all, a reachability check that
+     works around nothing; for any that still refuse, you save the pages by hand, and the keys
+     are checked against your copies, recorded as added by you.
+
+   Each can be undone. Without an answer nothing changes: no agent fetches a source in phase 0,
+   and the golden set cannot run until its six keys are checked.
 
 **These can wait.** Nothing is built on them until you answer.
 
-3. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
+6. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
    "tickets with passes flags". The passes now live in `build.yaml`, which only the verifier
    writes, so the file you approve at G2 never changes when a ticket passes. *Recommended: amend
    the line to say so.* (D-014)
-4. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
+7. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
    are marked *inferred*. Correct? The gates now run on that reading, plus three more inferred
    readings in D-012: G0 needs hypotheses covering D, V and F; G1 does not yet need the
    profile's `unknown`s resolved; G3 needs every ticket passing by the verifier's record. (D-003)
-5. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
+8. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
    originals. (D-003)
-6. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
+9. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
    slice 7; later an Anthropic key and `BRAVE_API_KEY`. (D-004)
-7. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
-   *Recommended: a new one.* (D-005 F1)
-8. **Four design rulings from D-005:** real-world results come back as de-identified
-   aggregates (R2); provenance, not screening, guards tripwire 1 (R4); files are the record
-   and Postgres an index (F2); and the reading of the charter's rules on silence (R5).
-   *Recommended: yes to each.*
-9. **An allowance for exploration,** beyond slice 5's budget. $1.62 of the second-opinion
-   budget is unspent; it is kept for that purpose.
-10. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
+10. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
+    *Recommended: a new one.* (D-005 F1)
+11. **Four design rulings from D-005:** real-world results come back as de-identified
+    aggregates (R2); provenance, not screening, guards tripwire 1 (R4); files are the record
+    and Postgres an index (F2); and the reading of the charter's rules on silence (R5).
+    *Recommended: yes to each.*
+12. **An allowance for exploration,** beyond slice 5's budget. $1.62 of the second-opinion
+    budget is unspent; it is kept for that purpose.
+13. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
     dev, report on test". *Recommended: choose on dev, always.* (D-007)
-11. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
-12. **How you merge.** You used "Create a merge commit" for pull requests #2 to #4; keep to it,
+14. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
+15. **How you merge.** You used "Create a merge commit" for pull requests #2 to #5; keep to it,
     or "Squash and merge". "Rebase and merge" can make `kiln approvals` report an approval as
     lapsed when it is not: safe, but noise. The ruleset can allow only the first two. (D-011)
-13. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
-    evaluation set, or ask for changes. Needed before phase 1's first run, not before.
-14. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
+16. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
+    evaluation set, or ask for changes. Needed before phase 1's first run, not before; item 4
+    answers it too.
+17. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
     (D-013)
     - *Trivy, which the charter names, shipped a malicious release in March 2026*
       (CVE-2026-33634) that stole CI credentials. Kiln builds a later version from source,

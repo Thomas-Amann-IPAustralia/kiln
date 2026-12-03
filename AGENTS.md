@@ -81,9 +81,9 @@ make doctor   # is this machine ready for the current phase? Free; spends nothin
 money, and the command refuses to unless a budget Tom set covers it.
 
 `uv run kiln approvals` lists each decision card and whether Tom's merge has approved it, from
-`origin/main`'s history (fetch it first). `uv run kiln records render` rewrites a card after its
-front matter is edited by hand. `uv run kiln gates --root SOLUTION` walks a solution's gates,
-G0 to G5, from its `council/` folder. `uv run kiln scan SCANNER` runs one pinned scanner and
+`origin/main`'s history (fetch it first). `uv run kiln records render` rewrites a card or an
+eval set after its front matter is edited by hand. `uv run kiln gates --root SOLUTION` walks a
+solution's gates, G0 to G5, from its `council/` folder. `uv run kiln scan SCANNER` runs one pinned scanner and
 fails on an open critical, high or unknown finding; CI installs the scanners. `uv run kiln spend`
 shows where each budget stands. `uv run kiln verify COMMIT --runner local` is the verifier, the
 only writer of a ticket's pass: it runs a solution's checks and verification steps on clean
