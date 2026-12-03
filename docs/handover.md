@@ -8,8 +8,8 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 slice 9 (D-015) with D-016 to D-020 and the explainer in pull request #6, which Tom merged on
 2026-12-03. The six old branches D-020 lists, and #6's own, are still on GitHub, to delete as Tom
 directed in D-020. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal,
-which slice 5 needs; slice 5 is next. This branch, `ccr-77a9a92f-9p2zam`, holds D-021 only: Tom's
-questions on over-governance and ADR-0029, answered with two recommendations, nothing adopted. `main` is protected by a ruleset Tom added (ADR-0028); this
+which slice 5 needs; slice 5 is next. This branch, `ccr-77a9a92f-9p2zam`, holds D-021 and D-022:
+Tom keeps ADR-0029 as drafted, and wants less governance by subtraction, not new mechanisms. `main` is protected by a ruleset Tom added (ADR-0028); this
 session cannot read its settings, so which checks it requires is unverified.
 
 **For a reader who wants the whole picture on one page:**
@@ -18,7 +18,7 @@ what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snaps
 this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
 D-015 to D-019, so it shows slice 9 as planned.
 
-**Next free decision number: D-022**
+**Next free decision number: D-023**
 
 ## Where things stand
 
@@ -188,8 +188,8 @@ D-015 to D-019, so it shows slice 9 as planned.
 
 ## For Tom
 
-**This branch** holds D-021 and this handover, and no card, so a merge approves nothing. Merge it
-before slice 5's session starts, or that session takes D-021 again (D-020). *To stop that
+**This branch** holds D-021, D-022 and this handover, and no card, so a merge approves nothing.
+Merge it before slice 5's session starts, or that session reuses their numbers (D-020). *To stop that
 happening at all* (D-020, recommended): a start-of-session step in `CLAUDE.md` that lists the
 branches `main` does not hold and takes the next free decision number above all of them, and an
 end-of-session step that merges `main` before the handover is written. It is a rulebook change,
@@ -198,7 +198,7 @@ so yours to adopt.
 **For the next step.**
 
 1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch is
-   merged** (above), or it takes D-021 again. It runs on Modal
+   merged** (above), or it reuses D-021 and D-022. It runs on Modal
    (modal.com), the cloud service the charter chose for running agent-written code (ADR-0007).
    It needs a Modal account and one API token from it, which comes as two values, a token ID and
    a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's docs). They are
@@ -314,24 +314,12 @@ so yours to adopt.
       together pass a budget. *Recommended: fund one paid session at a time until slice 7 gives
       the ledger a shared home.*
 
-**Raised by you on 2026-12-03 (D-021).** Neither blocks slice 5; both shape phase 1 and the
-Council's design.
+**Raised by you on 2026-12-03 (D-021, D-022).**
 
-18. **Less caution by default, held in place by a closed list of what binds?** The four
-    tripwires, your five decisions and what you adopt by card bind; everything else is advice an
-    agent may skip, and never stops or asks you over. For the Council's projects, a control the
-    proportionality profile does not clearly call for is left out and listed for the human
-    experts; ADR-0020 amended so you see only deferrals that touch a tripwire or a show-stopper.
-    The eval sets grade over-control as a fault, and each phase ends with one card proposing rules
-    to delete. *Recommended: yes,* drafted as one commit that leaves the rulebook shorter. Can be
-    undone. Without an answer, the current rules stand.
-19. **ADR-0029: flip the burden of proof?** One session that loads each expert's knowledge as
-    skills is the default; an expert becomes its own agent only when a real run shows a failure
-    one session cannot fix. It supersedes ADR-0029, withdraws the baseline protocol (item 4) and
-    keeps the golden questions. Alternatives: a slim comparison with no judge; the protocol as
-    drafted; or seven agents built with no comparison. *Recommended: flip.* Can be undone: a
-    skill can be split into an agent later. Without an answer, ADR-0029 stands; nothing runs
-    before phase 1.
+18. **Add one sentence to `AGENTS.md`?** "Err on the side of less caution. Add no new rule, gate,
+    approval step or question for Tom unless a tripwire is at stake or Tom asks for it. When
+    unsure, leave it out." Nothing else new. *Recommended: yes.* Can be undone. Without an
+    answer, nothing changes.
 
 ## Conventions to keep
 

@@ -1380,3 +1380,34 @@ ADR-0029 and the eval drafts are unchanged.
 
 **Consequences.** Handover "For Tom" items 18 and 19. If Tom adopts recommendation 2, item 4 (the
 baseline protocol) is withdrawn and phase 1's exit test changes.
+
+## D-022 — Tom keeps ADR-0029 as drafted, and rejects D-021's answer on over-governance as more governance (2026-12-03)
+
+**Context.** Tom answered D-021's two recommendations.
+
+**Decision (Tom: direction).**
+
+1. **ADR-0029:** "We'll progress as originally planned (option c)", the comparison as drafted.
+   D-021's recommendation 2 is not adopted. ADR-0029 and the baseline protocol are unchanged;
+   the protocol still waits on Tom's approval before phase 1 runs (handover item 4).
+2. **D-021's recommendation 1 is withdrawn.** Tom: "Your solution to my concern for too much
+   governance is to implement new policies, tests and ultimately maintain the same level of
+   caution, shifting the work to the human experts who I've explicitly said must NOT be treated as
+   a safety net."
+
+**Correction to D-021 (Claude).** Its finding 3 was wrong. The human experts are not a safety
+net: ADR-0020 rules out "using expert review as an excuse", and `CLAUDE.md` says the work must
+stand up to an expert's scrutiny without one in the room. Recommendation 1 answered a concern
+about too many rules with four new mechanisms, and kept every control by moving it to the
+experts.
+
+**The simpler answer (Claude; for Tom).** Less governance comes from subtracting, not adding.
+Tom's preference is already recorded (ADR-0019: agents start with "too much authority rather than
+too little"; ADR-0023), so it needs following, not machinery. At most, one sentence in
+`AGENTS.md`, where every agent reads it: "Err on the side of less caution. Add no new rule, gate,
+approval step or question for Tom unless a tripwire is at stake or Tom asks for it. When unsure,
+leave it out."
+
+**Spend:** $0.
+
+**Consequences.** Handover items 18 and 19 are closed; a new item 18 asks about the one sentence.
