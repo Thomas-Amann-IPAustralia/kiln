@@ -5,15 +5,17 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 
 **Status (2026-12-03):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4, and
 9, of 9 are built. Slices 1 to 4 (D-011 to D-014) are merged to `main`, in pull requests #3 to
-#5. Slice 9 (D-015), built on 2026-11-22 on branch `ccr-48174fb5-kwxmpb` while slice 4's pull
-request was being merged, is merged into branch `ccr-b14e68eb-xhs7m3` for Tom's next pull
-request, followed by D-016 (branch `ccr-cf001a76-hz6sbe`), which says what the data kind
-`internal` means and puts Tom's question about sources he adds by hand to him. Tom chose slice 9
-before slice 5 because he had no time yet to set up Modal, which
-slice 5 needs. `main` is protected by a ruleset Tom added (ADR-0028); this session cannot read
-its settings, so which checks it requires is unverified.
+#5. Merged into branch `ccr-b14e68eb-xhs7m3` for Tom's next pull request, from the branches that
+held them: slice 9 (D-015, `ccr-48174fb5-kwxmpb`), built on 2026-11-22 while slice 4's pull
+request was being merged; what the data kind `internal` means, and Tom's question about sources
+he adds by hand (D-016, `ccr-cf001a76-hz6sbe`); and a simpler way to record Tom's approvals,
+viewed favourably by Tom and not adopted, with the finding that sessions cannot use GitHub as
+anyone but Tom and that their merges look exactly like his (D-017 to D-019,
+`ccr-1ea0bdb1-mdkluu`). Tom chose slice 9 before slice 5 because he had no time yet to set up
+Modal, which slice 5 needs. `main` is protected by a ruleset Tom added (ADR-0028); this session
+cannot read its settings, so which checks it requires is unverified.
 
-**Next free decision number: D-017**
+**Next free decision number: D-020**
 
 ## Where things stand
 
@@ -204,6 +206,25 @@ its settings, so which checks it requires is unverified.
    for approvals and the verifier's key from (b) for passes, decided now and built before the
    first unattended loop.* It can be undone. Without an answer, loops stay watched (HITL) and
    nothing runs unattended. (D-014)
+   - **Suggested use of (a), which you viewed favourably on 2026-12-02 (D-017), not adopted.**
+     An agent opens a pull request holding only the card; you approve it with GitHub's own
+     Approve, your answer written in the review in your own words, and merge. `kiln approvals`
+     keeps the hash and lapse checks and stops rebuilding approvals from history and from an
+     agent's copy of your chat reply. Adopting it needs a card that supersedes the parts of
+     ADR-0028 it changes.
+   - **Checked (D-018): Claude Code's cloud sessions act on GitHub as you and cannot be given
+     another identity.** So you cannot press Approve on a card's pull request a session opened,
+     unless agents' sessions run under a second claude.ai account connected to a second GitHub
+     account, which costs a second Claude subscription. Kiln's own loops in Modal are not limited
+     this way: they can have their own GitHub App.
+   - **Tested (D-019): an agent's merge looks exactly like yours.** On a throwaway repository,
+     with your leave, a session merged a pull request: same account, no app label, same author,
+     same GitHub signature. Nothing on GitHub can tell or stop an approval by a session that holds
+     your account. *Recommended: give the unattended loops their own GitHub App before they run,
+     which is what ADR-0028 asks; keep the rule for Claude Code sessions, which you start and
+     watch; take the second account only if you want D-017's Approve button, as a money
+     decision.* Can be undone. The throwaway repository,
+     `Thomas-Amann-IPAustralia/throwaway-kiln-merge-label-test`, is yours to delete.
 
 **Before phase 1 runs anything.** None blocks slice 5.
 
