@@ -7,11 +7,13 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 9, of 9 are built. Slices 1 to 4 (D-011 to D-014) are merged to `main`, in pull requests #3 to
 #5. Slice 9 (D-015), built on 2026-11-22 on branch `ccr-48174fb5-kwxmpb` while slice 4's pull
 request was being merged, is merged into branch `ccr-b14e68eb-xhs7m3` for Tom's next pull
-request. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal, which
+request, followed by D-016 (branch `ccr-cf001a76-hz6sbe`), which says what the data kind
+`internal` means and puts Tom's question about sources he adds by hand to him. Tom chose slice 9
+before slice 5 because he had no time yet to set up Modal, which
 slice 5 needs. `main` is protected by a ruleset Tom added (ADR-0028); this session cannot read
 its settings, so which checks it requires is unverified.
 
-**Next free decision number: D-016**
+**Next free decision number: D-017**
 
 ## Where things stand
 
@@ -140,7 +142,8 @@ its settings, so which checks it requires is unverified.
    request Tom reviews. `kiln gates` and `kiln verify` read history the same way. Worth doing
    before slice 6, when a real solution starts to depend on them.
 10. **The data kinds in the profile** are the Governance proposal's list plus `public` and
-    `internal`. The Governance Guru refines them in phase 2; the grilling may rename them.
+    `internal`. They say what kind of information a solution handles, not how it reaches Kiln
+    (D-016). The Governance Guru refines them in phase 2; the grilling may rename them.
 11. **LangGraph's packages are held to uploads before 2026-11-04** in `pyproject.toml`. To
     upgrade one, move its date deliberately and review the lockfile diff (D-012). OSV-Scanner's
     scans of `uv.lock` have found no known vulnerability (D-013, D-014).
@@ -214,9 +217,28 @@ its settings, so which checks it requires is unverified.
    and 2 times the time. *Recommended: approve, with one run per brief;* two runs per brief
    would halve the chance one bad run decides a brief, at twice the cost. It runs on the three
    sample briefs, so answering it answers item 16 too. (D-015)
-5. **How should the six unverified keys be checked?** The DTA, PSPF and ASD sites refuse this
-   cloud environment (open item 14). *Recommended: probe the sites from Modal in slice 5, and if
-   refused there too, from a session on your own computer.* Nothing is needed now. (D-015)
+5. **Sources a site will not serve to an agent, and sources you add by hand.** Two findings meet
+   here.
+   - *Six golden keys are unverified* (D-015): the DTA, PSPF and ASD sites refuse this cloud
+     environment, and OAIC's and the Ombudsman's serve bot challenges (open item 14).
+   - *Where "you add this by hand" is recorded* (D-016; you raised it on 2026-12-02). `internal`
+     is a kind of information (unpublished, none of the other kinds), not a record of what Kiln
+     could not reach; a published page that blocks automated access is `public`. Options: (a) a
+     new data kind, as you asked; (b) on each source, as how it reaches Kiln (fetched, or added
+     by you, and why), with the change monitor asking you to fetch it again; (c) leave it to the
+     Governance Guru in phase 2. *Recommended: (b).*
+   - *A rule* (D-016): an agent that meets a site's block on automated access stops, never works
+     around it, and adds the source to a list here for you to fetch. It amends the Researcher's
+     charter line allowing Playwright "as an escalation when plain fetching fails".
+     *Recommended: yes.*
+   - *Together,* the rule rules out D-015's fallback, an agent session on your own computer, for
+     any site that refuses automated access by design. *Recommended:* in slice 5, check from
+     Modal whether the DTA, PSPF and ASD sites answer at all, a reachability check that works
+     around nothing; for any that still refuse, you save the pages by hand, and the keys are
+     checked against your copies, recorded as added by you.
+
+   Each can be undone. Without an answer nothing changes: no agent fetches a source in phase 0,
+   and the golden set cannot run until its six keys are checked.
 
 **These can wait.** Nothing is built on them until you answer.
 
