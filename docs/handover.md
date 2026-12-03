@@ -15,6 +15,12 @@ anyone but Tom and that their merges look exactly like his (D-017 to D-019,
 Modal, which slice 5 needs. `main` is protected by a ruleset Tom added (ADR-0028); this session
 cannot read its settings, so which checks it requires is unverified.
 
+**For a reader who wants the whole picture on one page:**
+[`docs/kiln-explained.html`](kiln-explained.html), a self-contained explainer of what is built,
+what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snapshot, not a record:
+this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
+D-015 to D-019, so it shows slice 9 as planned.
+
 **Next free decision number: D-020**
 
 ## Where things stand
