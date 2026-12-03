@@ -1436,3 +1436,17 @@ projects only if it is added there too, a charter amendment for Tom.
 **Spend:** $0.
 
 **Consequences.** Handover item 18 is closed; a new item 18 asks about the charter.
+
+## D-024 — Tom adds "Err on the side of less caution" to the charter (2026-12-03)
+
+**Context.** D-023 put the sentence in `AGENTS.md`, which the Council's experts do not follow.
+Asked whether to add it to the charter too, Tom: "yes, add it to the charter too".
+
+**Decision (Tom: amendment).** The charter's "Rules every agent follows"
+(`docs/charter/operating-model.md`) gains rule 12: "Err on the side of less caution. Add no new
+rule, gate or approval step unless a tripwire is at stake or Tom asks for it." The same words as
+`AGENTS.md`, with a note under the list naming this entry.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 18 is closed.

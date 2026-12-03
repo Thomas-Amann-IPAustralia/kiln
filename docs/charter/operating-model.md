@@ -94,9 +94,13 @@ Volatile facts are never embedded. Prices, quotas, package versions, vulnerabili
 9. Complexity needs a reason. Add infrastructure or dependencies only when the current stack cannot do the job, and record why.
 10. Each agent writes its own position. No agent restates another's position in the record.
 11. Agents decide by default and record why. They wait for Tom only at a tripwire, at the four gates he decides, and on a change to anything he approved.
+12. Err on the side of less caution. Add no new rule, gate or approval step unless a tripwire is at stake or Tom asks for it.
 
 > **Changed from the seed (D-008).** Rule 11 read "Only a tripwire waits for Tom", which
 > contradicted the Tom band below and Tom's four gates (ADR-0001, ADR-0013, ADR-0025).
+>
+> **Added (D-024).** Rule 12, the sentence Tom adopted for `AGENTS.md` in D-023, so it binds
+> the Council's experts on their projects too.
 
 ## Constraints, autonomy and escalation
 

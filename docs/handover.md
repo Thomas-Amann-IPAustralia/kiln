@@ -8,8 +8,9 @@ asks for next; nothing that spends money is approved beyond the $2 second-opinio
 slice 9 (D-015) with D-016 to D-020 and the explainer in pull request #6, which Tom merged on
 2026-12-03. The six old branches D-020 lists, and #6's own, are still on GitHub, to delete as Tom
 directed in D-020. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal,
-which slice 5 needs; slice 5 is next. This branch, `ccr-77a9a92f-9p2zam`, holds D-021 to D-023:
-Tom keeps ADR-0029 as drafted, and adopts "Err on the side of less caution" in `AGENTS.md`. `main` is protected by a ruleset Tom added (ADR-0028); this
+which slice 5 needs; slice 5 is next. This branch, `ccr-77a9a92f-9p2zam`, holds D-021 to D-024:
+Tom keeps ADR-0029 as drafted, and adopts "Err on the side of less caution" in `AGENTS.md` and the
+charter. `main` is protected by a ruleset Tom added (ADR-0028); this
 session cannot read its settings, so which checks it requires is unverified.
 
 **For a reader who wants the whole picture on one page:**
@@ -18,7 +19,7 @@ what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snaps
 this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
 D-015 to D-019, so it shows slice 9 as planned.
 
-**Next free decision number: D-024**
+**Next free decision number: D-025**
 
 ## Where things stand
 
@@ -188,17 +189,17 @@ D-015 to D-019, so it shows slice 9 as planned.
 
 ## For Tom
 
-**This branch** holds D-021 to D-023 and this handover, and no card. Your merge adopts D-023's
-sentence in `AGENTS.md`. Merge it before slice 5's session starts, or that session reuses their
-numbers (D-020). *To stop that happening at all* (D-020, recommended): a start-of-session step in `CLAUDE.md` that lists the
-branches `main` does not hold and takes the next free decision number above all of them, and an
-end-of-session step that merges `main` before the handover is written. It is a rulebook change,
-so yours to adopt.
+**This branch** holds D-021 to D-024 and this handover, and no card. Your merge adopts the sentence
+in `AGENTS.md` and the charter (D-023, D-024). Merge it before slice 5's session starts, or that
+session reuses their numbers (D-020). *To stop that happening at all* (D-020, recommended): a
+start-of-session step in `CLAUDE.md` that lists the branches `main` does not hold and takes the next
+free decision number above all of them, and an end-of-session step that merges `main` before the
+handover is written. It is a rulebook change, so yours to adopt.
 
 **For the next step.**
 
 1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch is
-   merged** (above), or it reuses D-021 to D-023. It runs on Modal
+   merged** (above), or it reuses D-021 to D-024. It runs on Modal
    (modal.com), the cloud service the charter chose for running agent-written code (ADR-0007).
    It needs a Modal account and one API token from it, which comes as two values, a token ID and
    a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's docs). They are
@@ -313,14 +314,6 @@ so yours to adopt.
     - *The spend ledger is per git branch.* Two sessions spending at once on two branches could
       together pass a budget. *Recommended: fund one paid session at a time until slice 7 gives
       the ledger a shared home.*
-
-**Raised by you on 2026-12-03 (D-021 to D-023).**
-
-18. **The same sentence for the Council's projects?** D-023 put "Err on the side of less
-    caution" in `AGENTS.md`, which the Council's experts do not follow; they follow the charter's
-    "Rules every agent follows" in `docs/charter/operating-model.md`. Adding it there as rule 12
-    is a charter amendment. *Recommended: yes.* Without an answer, it binds only the agents that
-    build Kiln.
 
 ## Conventions to keep
 
