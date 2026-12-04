@@ -1309,3 +1309,144 @@ checked:** CI on this branch, until it is pushed.
 
 **Consequences.** One pull request for Tom. Once he merges it, the six branches are deleted and
 the next session, slice 5, starts from `main` with D-021 free.
+
+## D-021 — Over-governance and ADR-0029: two recommendations for Tom, nothing adopted (2026-12-03)
+
+**Context.** Tom asked two questions (Tom: direction). First, how to keep the Council's projects
+erring on the side of less caution: rules suggested as nice-to-have are read as mission-critical
+in later sessions, and each one slows a build. Second, whether ADR-0029's comparison of the
+Council against one session is worth its time, money and effort, given what subject-matter
+experts already know.
+
+**Found (Claude).**
+
+1. **The drift Tom describes is visible in Kiln itself** (observed, 2026-12-03). In 24 days: 30
+   ADRs, 20 decision entries, and a handover with 17 items for Tom and 16 open items. ADR-0029 is
+   one paragraph; the protocol a Claude session drafted for it (D-015) has ten measures, five
+   thresholds, nine conditions held equal and a blinded judge from another model family, itself
+   tested first on damaged copies. Each step was defensible; the sum is the pattern.
+2. **Nothing marks a rule's status** (inferred). A session reads the records cold, and a
+   recommendation, a seed's suggestion and a rule Tom adopted read alike. Adding a check never
+   looks wrong to an agent, and removing one is nobody's job.
+3. **The safety case for less caution already exists** (rule). The four tripwires keep a build
+   harmless (ADR-0019), and nothing reaches production before a real-world test and human experts
+   (ADR-0018), so the Council is not the last line of defence. ADR-0020 still designs obligations
+   in by default and has Tom accept every deferral at G4.
+4. **What published experts say** (authoritative, read at source on 2026-12-03):
+   - Anthropic, "Building effective agents" (2024-12-19): "finding the simplest solution
+     possible, and only increasing complexity when needed."
+   - Anthropic, "How we built our multi-agent research system" (2025-06-13): multi-agent systems
+     use about 15 times the tokens of chat, against about 4 for one agent; they suit heavy
+     parallelisation and information beyond one context window, and beat one agent by 90.2% on
+     Anthropic's research eval; "most coding tasks involve fewer truly parallelizable tasks than
+     research", and work that needs shared context or has many dependencies between agents is
+     "not a good fit for multi-agent systems today".
+   - Cognition, "Don't Build Multi-Agents" (2025-06-12): multi-agent collaboration "only results
+     in fragile systems"; share full context, because "conflicting decisions carry bad results".
+   - Kiln already follows this for the swarm (ADR-0014, one sequential loop) and for review
+     (ADR-0026, debate rarely beats cheaper methods).
+5. **What the drafted comparison would cost** (inferred): a runner, a normaliser for blinding and
+   a judge with its calibration, about one to two sessions to build; six plans for Tom to approve
+   at G2; run costs unknown until slice 6 prices one ticket. Its own precision note says three
+   comparisons cannot separate the paths statistically.
+
+**Recommendations (Tom decides: policy and direction).**
+
+1. **Less caution, held in place by a closed list of what binds.**
+   - Only the four tripwires, Tom's five decisions and what Tom adopts by card bind. Anything else
+     is advice: an agent may skip it, and never stops, blocks a build or asks Tom over it. Making
+     advice binding takes a card.
+   - For the Council's projects, a control the proportionality profile does not clearly call for
+     is left out with one line saying so, and listed for the human experts. ADR-0020 is amended so
+     Tom sees only deferrals that touch a tripwire or a show-stopper.
+   - The eval sets reward restraint: a low-risk brief whose right answer is "the tripwires only",
+     with over-control graded as a fault.
+   - Each phase ends with one card listing each binding rule, what it caught, and which to delete.
+   - Drafted as one commit that leaves the rulebook shorter.
+2. **ADR-0029: flip the burden of proof, rather than run the comparison or skip it.** One session
+   that loads each expert's knowledge as skills (ADR-0017) is the default, with the shared core,
+   the coding loop, the verifier and the cross-provider reviewer, which stay separate for
+   integrity, not performance. An expert becomes its own agent only when a real run shows a named
+   failure one session cannot fix; research breadth is the likeliest. This supersedes ADR-0029 and
+   withdraws the baseline protocol; the golden questions stay. The alternatives: a slim comparison
+   (deterministic floors, cost and time from the ledger, Tom reads the two plans side by side, no
+   judge); the protocol as drafted; or seven agents built with no comparison, which bets against
+   the published evidence at the highest cost.
+
+**Decision (Claude; a recommendation).** Nothing is adopted. `AGENTS.md`, the charter, ADR-0020,
+ADR-0029 and the eval drafts are unchanged.
+
+**Spend:** $0.
+
+**Consequences.** Handover "For Tom" items 18 and 19. If Tom adopts recommendation 2, item 4 (the
+baseline protocol) is withdrawn and phase 1's exit test changes.
+
+## D-022 — Tom keeps ADR-0029 as drafted, and rejects D-021's answer on over-governance as more governance (2026-12-03)
+
+**Context.** Tom answered D-021's two recommendations.
+
+**Decision (Tom: direction).**
+
+1. **ADR-0029:** "We'll progress as originally planned (option c)", the comparison as drafted.
+   D-021's recommendation 2 is not adopted. ADR-0029 and the baseline protocol are unchanged;
+   the protocol still waits on Tom's approval before phase 1 runs (handover item 4).
+2. **D-021's recommendation 1 is withdrawn.** Tom: "Your solution to my concern for too much
+   governance is to implement new policies, tests and ultimately maintain the same level of
+   caution, shifting the work to the human experts who I've explicitly said must NOT be treated as
+   a safety net."
+
+**Correction to D-021 (Claude).** Its finding 3 was wrong. The human experts are not a safety
+net: ADR-0020 rules out "using expert review as an excuse", and `CLAUDE.md` says the work must
+stand up to an expert's scrutiny without one in the room. Recommendation 1 answered a concern
+about too many rules with four new mechanisms, and kept every control by moving it to the
+experts.
+
+**The simpler answer (Claude; for Tom).** Less governance comes from subtracting, not adding.
+Tom's preference is already recorded (ADR-0019: agents start with "too much authority rather than
+too little"; ADR-0023), so it needs following, not machinery. At most, one sentence in
+`AGENTS.md`, where every agent reads it: "Err on the side of less caution. Add no new rule, gate,
+approval step or question for Tom unless a tripwire is at stake or Tom asks for it. When unsure,
+leave it out."
+
+**Spend:** $0.
+
+**Consequences.** Handover items 18 and 19 are closed; a new item 18 asks about the one sentence.
+
+## D-023 — Tom adopts "Err on the side of less caution" in `AGENTS.md` (2026-12-03)
+
+**Context.** D-022 offered one sentence for `AGENTS.md`. Tom: "I like your suggestion, please
+implement it as you've suggested EXCEPT for the last line 'When unsure, leave it out'. Agents
+aren't stupid. If they're really unsure or have questions I'm comfortable for them to be
+escalated appropriately."
+
+**Decision (Tom: adoption).** `AGENTS.md`, under "Authority and money", now says: "Err on the
+side of less caution. Add no new rule, gate or approval step unless a tripwire is at stake or Tom
+asks for it."
+
+**One change to the wording Tom approved (Claude; for Tom to reverse if he wants).** "Or
+question for Tom" is also left out. With it, the sentence would bar questions except at a
+tripwire, against Tom's note that genuine questions are escalated, and against the list of when
+to stop and ask him a few lines below; D-007 found the same clash in the charter's old rule 11.
+Questions still go to Tom as that list says.
+
+**Not covered.** The Council's experts follow the charter's "Rules every agent follows"
+(`docs/charter/operating-model.md`), not this file. The sentence reaches the Council's own
+projects only if it is added there too, a charter amendment for Tom.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 18 is closed; a new item 18 asks about the charter.
+
+## D-024 — Tom adds "Err on the side of less caution" to the charter (2026-12-03)
+
+**Context.** D-023 put the sentence in `AGENTS.md`, which the Council's experts do not follow.
+Asked whether to add it to the charter too, Tom: "yes, add it to the charter too".
+
+**Decision (Tom: amendment).** The charter's "Rules every agent follows"
+(`docs/charter/operating-model.md`) gains rule 12: "Err on the side of less caution. Add no new
+rule, gate or approval step unless a tripwire is at stake or Tom asks for it." The same words as
+`AGENTS.md`, with a note under the list naming this entry.
+
+**Spend:** $0.
+
+**Consequences.** Handover item 18 is closed.

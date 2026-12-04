@@ -4,12 +4,13 @@ For the next Claude Code session. Read [`CLAUDE.md`](../CLAUDE.md) first. Build 
 asks for next; nothing that spends money is approved beyond the $2 second-opinion budget.
 
 **Status (2026-12-03):** phase 0. Tom approved the phase 0 sketch (D-010). Slices 1 to 4, and
-9, of 9 are built. Slices 1 to 4 (D-011 to D-014) are merged to `main`, in pull requests #3 to
-#5. Slice 9 (D-015), D-016 to D-019 and the explainer were on four branches that `main` did not
-hold, with clashing decision numbers; they are merged and renumbered on branch
-`ccr-b14e68eb-xhs7m3`, for one pull request (D-020). Once Tom merges it, all six old branches
-are deleted. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal, which
-slice 5 needs; slice 5 is next. `main` is protected by a ruleset Tom added (ADR-0028); this
+9, of 9 are built and on `main`: slices 1 to 4 (D-011 to D-014) in pull requests #3 to #5, and
+slice 9 (D-015) with D-016 to D-020 and the explainer in pull request #6, which Tom merged on
+2026-12-03. The six old branches D-020 lists, and #6's own, are still on GitHub, to delete as Tom
+directed in D-020. Tom chose slice 9 before slice 5 because he had no time yet to set up Modal,
+which slice 5 needs; slice 5 is next. This branch, `ccr-77a9a92f-9p2zam`, holds D-021 to D-024:
+Tom keeps ADR-0029 as drafted, and adopts "Err on the side of less caution" in `AGENTS.md` and the
+charter. `main` is protected by a ruleset Tom added (ADR-0028); this
 session cannot read its settings, so which checks it requires is unverified.
 
 **For a reader who wants the whole picture on one page:**
@@ -18,7 +19,7 @@ what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snaps
 this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
 D-015 to D-019, so it shows slice 9 as planned.
 
-**Next free decision number: D-021**
+**Next free decision number: D-025**
 
 ## Where things stand
 
@@ -188,19 +189,17 @@ D-015 to D-019, so it shows slice 9 as planned.
 
 ## For Tom
 
-**This branch's pull request** holds D-015 to D-020 and the explainer, merged from four branches
-(D-020). It changes the control plane, which you review when you merge: `CLAUDE.md`'s scope,
-records table and slice-order line; one line of `AGENTS.md`; and first move 9's status in the
-build plan. It holds no card, so your merge approves nothing else. Once you merge it, the six old
-branches are deleted; D-020 lists their heads. *To stop it happening again* (D-020,
-recommended): a start-of-session step in `CLAUDE.md` that lists the branches `main` does not hold
-and takes the next free decision number above all of them, and an end-of-session step that
-merges `main` before the handover is written. It is a rulebook change, so yours to adopt.
+**This branch** holds D-021 to D-024 and this handover, and no card. Your merge adopts the sentence
+in `AGENTS.md` and the charter (D-023, D-024). Merge it before slice 5's session starts, or that
+session reuses their numbers (D-020). *To stop that happening at all* (D-020, recommended): a
+start-of-session step in `CLAUDE.md` that lists the branches `main` does not hold and takes the next
+free decision number above all of them, and an end-of-session step that merges `main` before the
+handover is written. It is a rulebook change, so yours to adopt.
 
 **For the next step.**
 
-1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch's
-   pull request is merged,** or it starts from the old handover. It runs on Modal
+1. **Slice 5, the sandbox,** is next: Tom starts it in a fresh session, **after this branch is
+   merged** (above), or it reuses D-021 to D-024. It runs on Modal
    (modal.com), the cloud service the charter chose for running agent-written code (ADR-0007).
    It needs a Modal account and one API token from it, which comes as two values, a token ID and
    a token secret (`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`; authoritative, Modal's docs). They are
