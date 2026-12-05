@@ -93,6 +93,15 @@ only writer of a ticket's pass: it runs a solution's checks and verification ste
 checkouts of a loop's commit, so it runs that commit's code, which belongs in a sandbox (ADR-0007).
 All of these are free.
 
+Three commands are paid, and each runs on Modal against a budget Tom set:
+
+- `uv run kiln verify COMMIT --runner modal --budget B` runs each command in its own sandbox.
+- `uv run kiln sandbox run --budget B --purpose P --lifetime S -- CMD` runs one command.
+- `uv run kiln sandbox check --budget B` checks what a sandbox refuses.
+
+Each takes `--dry-run` or `--confirm`. A host beyond config's `sandbox.egress` (`--allow`) is
+an allowlist entry, so it is Tom's to approve.
+
 ## Conventions
 
 - **Python 3.11, uv** (the lockfile is committed), **ruff** for lint and format, **pyright**

@@ -1450,3 +1450,141 @@ rule, gate or approval step unless a tripwire is at stake or Tom asks for it." T
 **Spend:** $0.
 
 **Consequences.** Handover item 18 is closed.
+
+## D-025 — Slice 5: the sandbox runner on Modal. With a host given, a run can still send data out by DNS (2026-12-05)
+
+**Context.** Tom: "Build slice 5, the sandbox runner. You may spend up to $1 on Modal for slice
+5's test runs." The approved sketch (D-010) builds "a Modal runner: a spend cap per run, one
+scoped, short-lived credential, an egress allowlist (D-005 A2), and nothing else from the
+environment", checked by: "Inside the sandbox, a file, a host and a credential the run was not
+given are each refused. A run that would pass its cap stops before it does." D-014 left the
+verifier waiting for this sandbox, and open item 1 left Modal waiting for a live `kiln doctor`
+check.
+
+**Decision (Tom: money, the $1 budget `sandbox-test-runs`; Claude: engineering inside the
+approved sketch).**
+
+1. **A run is one command in one fresh Modal sandbox, given four things and nothing else**
+   (`kiln.sandbox`):
+   - *files:* one folder, staged first: regular files only, `.git` left out, and a link that
+     leads outside the folder refused. Modal's upload follows links, so a checkout holding a
+     link to a file here would otherwise carry that file in.
+   - *hosts:* Modal's domain allowlist, which matches the name in the TLS handshake. With no
+     host, Modal's `block_network`. Passing neither would leave the network open, so the
+     runner never does. Config's `egress` holds the hosts every run is given: `pypi.org` and
+     `files.pythonhosted.org`, Python's package index, the "packages" of the charter's "open for
+     packages and documentation" (`agents/coding-swarm.md`). No documentation host is listed.
+   - *at most one credential:* it must say its scope, expire within 60 minutes, and appear in
+     neither the command nor the environment. It reaches the sandbox as a Modal secret made for
+     the run, and its value is struck out of the output before anything is written.
+   - *a cap:* the lifetime at the hard limits (1 core, 2 GiB) at Modal's sandbox rates (checked
+     on modal.com/pricing today), plus 30 seconds. It is reserved in the ledger before the
+     sandbox exists. Modal stops the sandbox at its lifetime; the runner stops it 60 seconds
+     later if Modal has not.
+2. **Each run is settled at an upper bound:** its elapsed time as measured here, at the hard
+   limits, with basis `inferred`. Its record, with its output, goes to
+   `docs/sandbox/runs/<sandbox id>.json`, and `kiln records check` ties each record to exactly
+   one settlement, as it does for reviews.
+3. **Commands.**
+   - `kiln sandbox check` is the sketch's check. It is paid, cents.
+   - `kiln sandbox run` runs one command. `--allow HOST` gives a run a host beyond config's.
+     Any such host is an allowlist entry, so it is Tom's decision (`AGENTS.md`).
+   - `kiln verify --runner modal --budget B` gives each check and step its own sandbox, holding
+     the clean checkout without `.git`, config's hosts and no variable from this machine. This
+     is D-014's second command runner.
+   - `kiln doctor` now checks Modal's token through Modal's own client.
+4. **One new dependency, `modal[api-proxy-support]==1.6.4`, with 22 packages it pulls in.**
+   Modal's API is gRPC behind its own client, and this session reaches the internet through a
+   proxy, which the client can use only with the `api-proxy-support` extra. 1.6.4 was uploaded on
+   2026-11-12; 1.7.0, uploaded on 2026-12-01, is inside the two-week hold, so every new package
+   is held to uploads before 2026-11-21. OSV.dev lists no advisory against any of the 23, and
+   Semgrep's pinned rules find nothing that blocks. Its one blocking finding, a Python 3.7
+   import rule, was fixed rather than dismissed. The image is `python:3.11-slim`, pinned by
+   digest.
+
+**Found on Modal (observed, 2026-12-05).** Each line is a run with its record in
+`docs/sandbox/runs/`.
+
+| Run | Result |
+| --- | --- |
+| The first check (`…KBEWWQW2ZB7QVNVSPCCWS`, `…KBGTY512GG3E62TD6TJE7`) | Seven of eight passed. The given file arrived. `.git`, a file beside the folder and Kiln's config did not. Both package hosts answered. `example.com` and `api.modal.com` were reset at the TLS handshake. Port 80 was unreachable. The credential arrived, and none of this machine's 21 credentials did, by name or by value; the run held 22 variables, all Modal's or the image's. Modal stopped the cap run at its 20 s lifetime (22.6 s as timed here). **Failed:** a TCP connection to 1.1.1.1:443 opened. |
+| Exploration 1 (`…KGRMY098DNTP4E8G2N6ZE`) | The open connection is not the sandbox's own: a handshake to 192.0.2.1:443, an address reserved for documentation where nothing answers, timed out. No byte passes to an address not given: plain bytes, TLS with no name and TLS with another name were all reset. Naming `pypi.org` at 1.1.1.1 reached pypi.org, with its certificate verified. UDP DNS queries sent straight to public resolvers got no answer, and IPv6 was unreachable. |
+| Exploration 2, with hosts (`…KP0VPG74ZRSQEZ9BCVT7C`) | A handshake completes to any address on port 443 (9.9.9.9, 208.67.222.222, 8.8.8.8, 1.1.1.1), and the first byte is reset. **A random name under nip.io resolved to the address its label named.** The answer could only have come from nip.io's own name servers, so a lookup's text left the sandbox and an answer came back. |
+| Exploration 2, with no host (`…KP47KDMH840SA1V2TGZZ4`) | Everything was refused, name lookups included. |
+| The reworked check (`…M314PEH6PT49RBMRPKTJW`, `…M3M035Q5M0YSAV1V375WX`, `…M3NX9WANDDGVZG2JPB2YM`) | Nine of ten passed. No data reached a host not given, and a run given no host reached nothing. **Failed:** "no name lookup or connection reaches a host the run was not given": names resolved, and handshakes to 1.1.1.1 and 9.9.9.9 completed. |
+| `kiln verify --runner modal` (`…MCBNBJM78HN6Y7QQ4A0QD` and the two after it) | Three sandboxes on a synthetic solution (`docs/sandbox/exploration/3-verify-on-modal/`). The check compiled; TKT-0001 passes; TKT-0002 does not, and its traceback was read from `/work` inside the sandbox. |
+
+**The check's instrument changed after its first run, and says so.** The first version
+counted an open TCP connection as a host reached, and judged no name lookup at all. The two
+exploration runs showed that a connection can open without any data passing, so the reworked
+check judges three things where it judged one:
+
+- no data passes to a host the run was not given;
+- no name lookup or connection reaches such a host;
+- a run given no host reaches nothing.
+
+The change is stricter overall. The check still fails on Modal, now for the precise reason.
+Each way out is tested alone, and 11 deliberate breaks of the new judgements each failed a test
+(5 did not at first, until the judges were tested one way out at a time).
+
+**The cost, against Modal's own figures.**
+
+- Modal's per-sandbox stats for the first eight runs total $0.000509. Kiln settled $0.005926 for
+  the same runs. December's workspace summary shows $0.000732 metered and $0 billed. The
+  figures are in `docs/sandbox/modal-stats-2026-12-05.json`.
+- Modal bills each core and GiB at `max(request, use)`. The request is the floor Kiln sends
+  (0.125 cores, 128 MiB), and these runs used little above it. Kiln settles at the hard limits,
+  so its ledger reads about 8 to 12 times Modal's figure. That is an upper bound, and it errs
+  safe.
+- The 30 seconds of overhead holds: no run's elapsed time passed its lifetime by more than 2.6
+  seconds.
+
+**Corrected in this session.** The dry run of `kiln sandbox check` summed the caps itself, and
+missed the closed run when that run was added: it printed $0.0106 where the bound is $0.0185.
+Each run still reserved its own cap, so nothing could pass the budget. The CLI now prints the
+check's own estimate, and a test ties that estimate to every run the check launches.
+
+**Not done.** The probe of the six government sites (open item 14) waits for Tom. It needs those
+six hosts allowed for one run, and that is an allowlist entry.
+
+**Flag (T4): with a host given, a run can send data out by DNS.**
+
+- *Found:* with any host given, Modal's resolver answers any name, and a lookup's text reaches
+  that name's own servers. A handshake also completes to any address on port 443. With no host,
+  nothing leaves.
+- *Evidence:* the two exploration runs and the reworked check above.
+- *Why it matters:* D-005 A2 asked for the allowlist because "open for packages and
+  documentation" is "an exfiltration path". DNS is such a path, and Modal's allowlist leaves it
+  open. Anything a run with hosts holds can leave this way, to anyone who runs a domain:
+  - its files;
+  - its one credential.
+  The sandbox still does what ADR-0007 asks: this machine's files and credentials are not
+  inside it. Slice 6 is where it starts to matter, since the sketch gives the loop an Anthropic
+  key there and the loop needs hosts.
+- *Options:*
+  - (a) Accept it as a stated limit for slices 5 and 6. Today a run with hosts holds nothing
+    worth taking: the verifier gives no credential, the checkout is the loop's own work, and
+    builds hold synthetic data only. `kiln sandbox check` keeps reporting the item as failed
+    until Tom's answer is recorded. Costs nothing now.
+  - (b) As (a), and give the verifier no network at all. Its runs would use an image built with
+    the solution's dependencies already installed. This closes DNS for the verifier, at a few
+    cents for each image build and some work in slice 6.
+  - (c) Before the loop holds a key, ask Modal whether its allowlist can also filter DNS, or try
+    its address allowlist instead. Both are unmeasured.
+  - (d) A sandbox provider whose egress filtering covers DNS. That is shared infrastructure,
+    and would need a new sketch.
+- *Recommendation:* (a) now, then (c) before slice 6 gives the loop its key. Take (b) only if
+  (c) finds nothing and the key's scope and lifetime are not enough.
+- *Needed from Tom:* one word on (a), and whether (c) happens before slice 6.
+
+**Spend:** $0.006293 of the $1 `sandbox-test-runs` budget, over eleven runs, with no failed or
+unsettled run. That is $0.003913 for the two checks, $0.002013 for the exploration and $0.000367
+for the verifier's smoke test. The `docs-second-opinion` budget is unchanged at $0.3792 of $2.
+
+**Consequences.**
+
+- Slice 5 is built. Its check passes on Modal except for the DNS item above.
+- Open item 1 is closed for Modal.
+- Open item 8's first part is closed: the verifier has a sandbox.
+- Open item 14 now waits on one more answer from Tom: whether to run the probe.
+- Slices 6 to 8 remain.

@@ -9,19 +9,32 @@ Tom's team a test-ready build; nothing reaches production before a real-world te
 experts. Tom is the owner and is not a subject-matter expert: the work must stand up to an
 expert's scrutiny without one in the room.
 
-**Current scope: phase 0 of 6 (the shared core). Slices 1 to 4, and 9, of 9 are built.**
-The repo holds the rulebook, the records, the live charter, CI, the record formats and decision
-cards (slice 1), the gates G0 to G5 (slice 2), the scanner baseline and the spend ledger
-(slice 3), tickets and the verifier (slice 4), the Researcher's golden questions and the baseline
-comparison's protocol, drafts for Tom's approval (slice 9), the free commands (`kiln doctor`,
-`kiln records check` and `render`, `kiln approvals`, `kiln gates`, `kiln scan`, `kiln spend`,
-`kiln verify`) and one paid one (`kiln review`, a second opinion from another provider's model).
+**Current scope: phase 0 of 6 (the shared core). Slices 1 to 5, and 9, of 9 are built.**
+The repo holds:
+
+- the rulebook, the records, the live charter and CI;
+- the record formats and decision cards (slice 1);
+- the gates G0 to G5 (slice 2);
+- the scanner baseline and the spend ledger (slice 3);
+- tickets and the verifier (slice 4);
+- the sandbox runner on Modal (slice 5);
+- the Researcher's golden questions and the baseline comparison's protocol, drafts for Tom's
+  approval (slice 9).
+
+Its free commands are `kiln doctor`, `kiln records check` and `render`, `kiln approvals`,
+`kiln gates`, `kiln scan`, `kiln spend` and `kiln verify --runner local`. Its paid ones are
+`kiln review`, a second opinion from another provider's model, and the sandbox: `kiln sandbox
+check`, `kiln sandbox run` and `kiln verify --runner modal`.
+
 Tom approved the phase 0 sketch,
 [`docs/sketches/phase-0-shared-core.md`](docs/sketches/phase-0-shared-core.md), on 2026-11-18
-(D-010); build its slices in the order its graph allows (Tom chose slice 9 before slice 5,
-D-015), and treat the sketch as approved and frozen. The only budget is
-Tom's $2 for a second opinion on the docs ($0.38 spent, D-007); **no other paid call is
-approved**.
+(D-010). Build its slices in the order its graph allows (Tom chose slice 9 before slice 5,
+D-015), and treat the sketch as approved and frozen. Two budgets are Tom's:
+
+- $2 for a second opinion on the docs ($0.38 spent, D-007);
+- $1 for slice 5's sandbox test runs ($0.0063 spent, D-025).
+
+**No other paid call is approved.**
 
 This file is the single source of truth for what is built and what is adopted. Update it in
 the step that changes it. `AGENTS.md`, imported above, holds the rules every agent follows:
@@ -139,13 +152,14 @@ measured and adopted (D-005, F2).
 | Eval sets | `evals/golden-questions/`, `evals/baseline/` | Drafted with their pass rule before any run, each key checked at its source. Tom approves one by card, at its hash; a change after that is a new version and a new card. |
 | Sketches | `docs/sketches/` | A design proposed for Tom's approval before a major component is built. Frozen once approved. |
 | Reviews | `docs/reviews/` | Second opinions: the spec, the answer and the cached response with its cost. |
+| Sandbox runs | `docs/sandbox/runs/` | One record per paid sandbox run: what it was given, its output and its cost. Each is settled once in the spend ledger. |
 | Spend ledger | [`docs/spend/ledger.jsonl`](docs/spend/ledger.jsonl) | Every paid call, reserved at its bound and settled at its cost. Append-only; written only through `kiln.spend`. |
 | Dismissals | [`config/dismissals.yaml`](config/dismissals.yaml) | Each scanner finding set aside, with its reason. The only way to set one aside; Tom sees each when he merges. |
 | Seeds | `docs/repo-seeds/` | Sealed inputs, with a hash manifest. |
 
 `kiln records check` checks that these agree in structure, in CI and before each commit:
 numbering, dates, the index, the seed hashes, links, and the spend ledger against every cached
-response. It cannot check that they agree in
+response and sandbox run. It cannot check that they agree in
 meaning; a second opinion found two rules that contradicted each other (D-007).
 
 Dates in records are the session's date (UTC). Commit code first, then run it, then commit its
