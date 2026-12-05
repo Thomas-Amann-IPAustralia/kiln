@@ -96,6 +96,11 @@ budgets:
     approved: >-
       Tom, 2026-11-17: "Before I agree or disagree, I permit you to spend up to $2 on OpenAI
       tokens to get a second opinion."
+  sandbox-test-runs:
+    usd: 1.00
+    approved: >-
+      Tom, 2026-12-05: "Build slice 5, the sandbox runner. You may spend up to $1 on Modal for
+      slice 5's test runs."
 
 # The spend ledger (D-013): every paid call reserves its upper-bound cost against a budget above
 # before it is sent, and settles at the real cost after. A reservation that could pass a budget
@@ -174,3 +179,40 @@ verifier:
   environment: [PATH, HOME, TMPDIR, LANG, LC_ALL, HTTPS_PROXY, https_proxy, HTTP_PROXY,
                 http_proxy, NO_PROXY, no_proxy, SSL_CERT_FILE, SSL_CERT_DIR, REQUESTS_CA_BUNDLE,
                 XDG_CACHE_HOME]
+
+# The sandbox runner (D-025): agent-written code runs only in a Modal sandbox (ADR-0007). A run is
+# one command in one fresh sandbox, given one folder of files, the hosts below and at most one
+# credential, and nothing from the environment of the machine that starts it. Its cap is its
+# lifetime at the limits and prices below, reserved in the spend ledger before the sandbox exists;
+# Modal stops the sandbox when the lifetime ends, so a run cannot pass its cap.
+sandbox:
+  # Modal's API and its fallback, as its client names them (observed, modal 1.6.4). The client
+  # also reads MODAL_SERVER_URL; the runner refuses to send the token if that names another.
+  servers: [https://api.modal.com, https://api.modal2.com]
+  token_id_env: MODAL_TOKEN_ID
+  token_secret_env: MODAL_TOKEN_SECRET
+  app: kiln-sandbox
+  # python:3.11-slim by digest (hub.docker.com's tag API, 2026-12-05; the tag was last updated
+  # 2026-11-28), so every run starts from the same bytes. Slice 6 adds what a loop needs.
+  image: python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+  workdir: /work
+  # Hard limits. A sandbox reserves Modal's minimum (0.125 cores, 128 MiB) and may burst to these;
+  # Modal bills max(request, use), so these limits bound the bill.
+  cpu_cores: 1.0              # a physical core, two vCPUs
+  memory_mib: 2048
+  usd_per_second:
+    cpu_core: 0.00003942      # Sandboxes are billed at non-preemptible rates, 3x list
+    memory_gib: 0.00000667
+  prices_checked: >-
+    2026-12-05, modal.com/pricing, "Modal Sandbox pricing": CPU (non-preemptible) $0.00003942 per
+    physical core per second, memory $0.00000667 per GiB per second, minimums 0.125 cores and
+    128 MiB per container; "Sandboxes are charged based on the max(request, usage)"
+  # Seconds a sandbox may be billed beyond its lifetime, for starting and stopping. Assumed until
+  # the first runs are compared with Modal's own figures (D-025).
+  overhead_seconds: 30
+  # The hosts every run may reach: TLS on port 443 to these names, and nothing else. The charter
+  # opens the network "for packages and documentation" (coding-swarm.md); these are Python's
+  # package index. Adding a host is Tom's decision (AGENTS.md, "Policy").
+  egress: [pypi.org, files.pythonhosted.org]
+  # A run's one credential must expire within this many minutes of the run's start.
+  credential_max_minutes: 60

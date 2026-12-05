@@ -1,7 +1,8 @@
 """`kiln doctor`: is this machine ready for the current build phase?
 
-One free, read-only call per HTTP service, and a presence check for services whose client has
-not been built yet. Nothing here spends money, and no secret value is ever printed or returned.
+One free, read-only call per HTTP service, one through its own client for a service that is not
+plain HTTP (Modal, D-025), and a presence check for services whose client has not been built
+yet. Nothing here spends money, and no secret value is ever printed or returned.
 
 Tools prove presence, not absence (charter rule 6): `keys_present` means the variables are set,
 not that the service accepts them.
@@ -10,13 +11,14 @@ not that the service accepts them.
 from __future__ import annotations
 
 import base64
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from enum import StrEnum
 
 import httpx
 from pydantic import BaseModel, ConfigDict
 
 from kiln.config import BasicAuth, BearerAuth, HttpProbe, KilnConfig, Service
+from kiln.errors import KilnError
 
 # Sent when a key's variable is unset. A cloud session's proxy replaces it with the real key;
 # anywhere else the service answers 401 and the check reports `unauthorised`.
@@ -103,12 +105,38 @@ def _check_env(name: str, service: Service, env: Mapping[str, str]) -> Check:
     )
 
 
-def run_checks(config: KilnConfig, env: Mapping[str, str], client: httpx.Client) -> list[Check]:
-    """Check every configured service, in name order."""
+LiveCheck = Callable[[Mapping[str, str]], tuple[Status, str]]
+"""A free, read-only call through a service's own client, for a service that is not plain HTTP,
+such as Modal (D-025). Given the environment; returns a status and a line saying why."""
+
+
+def _check_live(name: str, service: Service, env: Mapping[str, str], live: LiveCheck) -> Check:
+    presence = _check_env(name, service, env)
+    if presence.status is Status.NOT_CONFIGURED:
+        return presence
+    try:
+        status, detail = live(env)
+    except KilnError as exc:
+        status, detail = Status.ERROR, exc.cause
+    return Check(
+        service=name, status=status, needed_from_phase=service.needed_from_phase, detail=detail
+    )
+
+
+def run_checks(
+    config: KilnConfig,
+    env: Mapping[str, str],
+    client: httpx.Client,
+    live: Mapping[str, LiveCheck] | None = None,
+) -> list[Check]:
+    """Check every configured service, in name order. A service in `live` is checked through
+    its own client; another without an HTTP probe, only for its variables."""
     checks: list[Check] = []
     for name in sorted(config.services):
         service = config.services[name]
-        if service.probe is None:
+        if live and name in live:
+            checks.append(_check_live(name, service, env, live[name]))
+        elif service.probe is None:
             checks.append(_check_env(name, service, env))
         else:
             checks.append(_check_http(name, service, service.probe, client, env))

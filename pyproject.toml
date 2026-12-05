@@ -8,6 +8,7 @@ requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.28",
     "langgraph==1.2.19",
+    "modal[api-proxy-support]==1.6.4",
     "pydantic>=2.11",
     "pyyaml>=6.0",
     "typer>=0.15",
@@ -34,9 +35,10 @@ packages = ["src/kiln"]
 
 [tool.uv]
 
-# The packages LangGraph brought in (D-012) were resolved to releases at least two weeks old
-# when added, to stay out of the window in which a bad release is usually caught. Raising one
-# is a deliberate edit here, reviewed with the lockfile.
+# The packages LangGraph brought in (D-012), and Modal's client and what it brought in (D-025),
+# were resolved to releases at least two weeks old when added, to stay out of the window in which
+# a bad release is usually caught. Raising one is a deliberate edit here, reviewed with the
+# lockfile.
 
 [tool.uv.exclude-newer-package]
 "charset-normalizer" = "2026-11-04T00:00:00Z"
@@ -64,6 +66,29 @@ urllib3 = "2026-11-04T00:00:00Z"
 websockets = "2026-11-04T00:00:00Z"
 xxhash = "2026-11-04T00:00:00Z"
 zstandard = "2026-11-04T00:00:00Z"
+aiohappyeyeballs = "2026-11-21T00:00:00Z"
+aiohttp = "2026-11-21T00:00:00Z"
+"aiohttp-socks" = "2026-11-21T00:00:00Z"
+aiosignal = "2026-11-21T00:00:00Z"
+attrs = "2026-11-21T00:00:00Z"
+cbor2 = "2026-11-21T00:00:00Z"
+click = "2026-11-21T00:00:00Z"
+frozenlist = "2026-11-21T00:00:00Z"
+grpclib = "2026-11-21T00:00:00Z"
+h2 = "2026-11-21T00:00:00Z"
+hpack = "2026-11-21T00:00:00Z"
+hyperframe = "2026-11-21T00:00:00Z"
+modal = "2026-11-21T00:00:00Z"
+multidict = "2026-11-21T00:00:00Z"
+propcache = "2026-11-21T00:00:00Z"
+protobuf = "2026-11-21T00:00:00Z"
+"python-socks" = "2026-11-21T00:00:00Z"
+synchronicity = "2026-11-21T00:00:00Z"
+toml = "2026-11-21T00:00:00Z"
+"types-certifi" = "2026-11-21T00:00:00Z"
+"types-toml" = "2026-11-21T00:00:00Z"
+watchfiles = "2026-11-21T00:00:00Z"
+yarl = "2026-11-21T00:00:00Z"
 
 [tool.ruff]
 line-length = 100

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated
 
@@ -18,11 +19,13 @@ from kiln import findings as findings_module
 from kiln import gates as gates_module
 from kiln import records as records_module
 from kiln import review as review_module
+from kiln import sandbox as sandbox_module
+from kiln import sandbox_check as sandbox_check_module
 from kiln import scanners as scanners_module
 from kiln import spend as spend_module
 from kiln import verifier as verifier_module
 from kiln.artefacts import COUNCIL_DIR, Runner
-from kiln.config import DEFAULT_CONFIG_PATH, load_config
+from kiln.config import DEFAULT_CONFIG_PATH, KilnConfig, load_config
 from kiln.errors import EXIT_FAILURE, KilnError
 from kiln.vocabulary import Actor, Basis
 
@@ -31,6 +34,11 @@ records_app = typer.Typer(no_args_is_help=True, help="The repo's records.")
 app.add_typer(records_app, name="records")
 spend_app = typer.Typer(help="The spend ledger: every paid call against a budget Tom set.")
 app.add_typer(spend_app, name="spend")
+sandbox_app = typer.Typer(
+    no_args_is_help=True,
+    help="The sandbox runner: agent-written code runs only in a sandbox (ADR-0007).",
+)
+app.add_typer(sandbox_app, name="sandbox")
 
 
 def _fail(message: str) -> typer.Exit:
@@ -53,8 +61,17 @@ def doctor(
     except KilnError as exc:
         raise _fail(exc.one_line()) from exc
     target = config.current_phase if phase is None else phase
+    live: dict[str, doctor_module.LiveCheck] = {}
+    if config.sandbox is not None:
+        settings = config.sandbox
+
+        def modal(env: Mapping[str, str]) -> tuple[doctor_module.Status, str]:
+            status, detail = sandbox_module.modal_check(settings, env)
+            return doctor_module.Status(status), detail
+
+        live["modal"] = modal
     with doctor_module.make_client(config.probe_timeout_seconds) as client:
-        checks = doctor_module.run_checks(config, os.environ, client)
+        checks = doctor_module.run_checks(config, os.environ, client, live)
     typer.echo(doctor_module.render(checks, target))
     if doctor_module.blocking(checks, target):
         raise typer.Exit(EXIT_FAILURE)
@@ -190,6 +207,17 @@ def verify(
         list[str] | None,
         typer.Option("--ticket", help="Run only this ticket's steps; repeat for more."),
     ] = None,
+    budget: Annotated[
+        str | None,
+        typer.Option(help="With --runner modal: the budget Tom set that the sandboxes spend."),
+    ] = None,
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="With --runner modal: estimate the runs. Runs nothing."),
+    ] = False,
+    confirm: Annotated[
+        bool, typer.Option("--confirm", help="With --runner modal: run. Spends money.")
+    ] = False,
     ref: Annotated[
         str, typer.Option(help="The branch Tom merges into. Fetch it first.")
     ] = approvals_module.DEFAULT_REF,
@@ -200,21 +228,55 @@ def verify(
     ] = DEFAULT_CONFIG_PATH,
 ) -> None:
     """Verify a loop's commit and write each ticket's pass to council/build.yaml (ADR-0027).
-    Runs the commit's code. Exits 2 if the commit is refused or a ticket does not pass. Free."""
+    Runs the commit's code: `--runner modal` in a fresh sandbox per command, which is paid;
+    `--runner local` on this machine, which is free. Exits 2 if the commit is refused or a ticket
+    does not pass."""
+    paid = runner is Runner.MODAL
+    if paid and (dry_run == confirm or budget is None):
+        raise _fail("--runner modal needs --budget and exactly one of --dry-run or --confirm")
+    if not paid and (dry_run or confirm or budget is not None):
+        raise _fail("--runner local is free; --budget, --dry-run and --confirm are for modal")
     try:
         config = load_config(config_path)
         if config.verifier is None:
             raise KilnError("config has no `verifier` section", see="config/kiln.yaml")
-        environment = verifier_module.environment_for(config.verifier.environment, os.environ)
-        record = verifier_module.verify(
-            root,
-            commit,
-            environment=environment,
-            ref=ref,
-            council=council,
-            ticket_ids=ticket or [],
-            runner=runner,
-        )
+        if not paid:
+            environment = verifier_module.environment_for(config.verifier.environment, os.environ)
+            record = verifier_module.verify(
+                root,
+                commit,
+                environment=environment,
+                ref=ref,
+                council=council,
+                ticket_ids=ticket or [],
+                runner=runner,
+            )
+        else:
+            assert budget is not None
+            settings = sandbox_module.settings(config)
+            timeouts = verifier_module.estimate(
+                root, commit, ref=ref, council=council, ticket_ids=ticket or []
+            )
+            bound = round(
+                sum(sandbox_module.cap_usd(settings, sandbox_module.lifetime(t)) for t in timeouts),
+                6,
+            )
+            typer.echo(f"{len(timeouts)} command(s), each in its own sandbox; up to ${bound:.4f}.")
+            _budget_fits(config, budget, bound, Path())
+            if dry_run:
+                return
+            with sandbox_module.ModalBackend(settings, os.environ) as backend:
+                sandboxes = sandbox_module.SandboxRunner(Path(), config, backend, by=Actor.VERIFIER)
+                record = verifier_module.verify(
+                    root,
+                    commit,
+                    environment={},
+                    ref=ref,
+                    council=council,
+                    ticket_ids=ticket or [],
+                    runner=runner,
+                    run=verifier_module.sandbox_command(sandboxes, budget),
+                )
         path = verifier_module.write_record(root, record, council)
     except KilnError as exc:
         raise _fail(exc.one_line()) from exc
@@ -279,6 +341,141 @@ def scan(
             f"{len(blocking)} open finding(s) at a blocking severity from {scanner.value}; "
             "fix each, or dismiss it with a reason | see: config/dismissals.yaml"
         )
+
+
+def _budget_fits(config: KilnConfig, budget: str, usd: float, root: Path) -> None:
+    """Show where `budget` stands in the ledger of Kiln's repo at `root`, and refuse if `usd`
+    more could pass it. Free."""
+    if budget not in config.budgets:
+        raise KilnError(f"budget {budget!r} is not in config `budgets`; only Tom sets one")
+    ledger = spend_module.read_ledger(root / config.spend.ledger)
+    position = ledger.position(budget, config.budgets[budget].usd)
+    warning = spend_module.check(position, usd, config.spend.warn_at)
+    typer.echo(
+        f"Budget {budget!r}: ${position.committed:.4f} committed of ${position.cap:.2f}, "
+        f"${position.left:.4f} left (kiln spend shows the ledger)."
+    )
+    if warning:
+        typer.echo(warning, err=True)
+
+
+def _paid(dry_run: bool, confirm: bool) -> None:
+    if dry_run == confirm:
+        raise _fail("pass exactly one of --dry-run (free) or --confirm (spends money)")
+
+
+@sandbox_app.command("check")
+def sandbox_check(
+    budget: Annotated[str, typer.Option(help="The budget Tom set that the check spends.")],
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Estimate the check. Runs nothing.")
+    ] = False,
+    confirm: Annotated[bool, typer.Option("--confirm", help="Run it. Spends money.")] = False,
+    root: Annotated[Path, typer.Option(help="Repo root.")] = Path(),
+    config_path: Annotated[
+        Path, typer.Option("--config", help="Config file.")
+    ] = DEFAULT_CONFIG_PATH,
+) -> None:
+    """Check that a sandbox refuses a file, a host and a credential a run was not given, and
+    stops a run at its cap; and that a run over budget is refused. Paid: cents. Exits 2 unless
+    every check passes."""
+    _paid(dry_run, confirm)
+    try:
+        config = load_config(root / config_path)
+        settings = sandbox_module.settings(config)
+        bound = round(
+            sandbox_module.cap_usd(settings, sandbox_check_module.PROBE_LIFETIME_SECONDS)
+            + sandbox_module.cap_usd(settings, sandbox_check_module.CAP_LIFETIME_SECONDS),
+            6,
+        )
+        typer.echo(f"Two sandboxes, up to ${bound:.4f} in all.")
+        _budget_fits(config, budget, bound, root)
+        if dry_run:
+            return
+        with sandbox_module.ModalBackend(settings, os.environ) as backend:
+            runner = sandbox_module.SandboxRunner(root, config, backend, by=Actor.BUILD_SESSION)
+            report = sandbox_check_module.run_check(runner, budget, root)
+    except KilnError as exc:
+        raise _fail(exc.one_line()) from exc
+    typer.echo(sandbox_check_module.render(report))
+    if not report.passed:
+        raise _fail("the sandbox let through what it should refuse | see: " + report.runs[0])
+
+
+@sandbox_app.command(
+    "run", context_settings={"allow_extra_args": True, "ignore_unknown_options": True}
+)
+def sandbox_run(
+    command: Annotated[list[str], typer.Argument(help="The command, after `--`.")],
+    budget: Annotated[str, typer.Option(help="The budget Tom set that the run spends.")],
+    purpose: Annotated[str, typer.Option(help="What the run is for; recorded with it.")],
+    lifetime: Annotated[
+        float, typer.Option(help="Seconds until Modal stops the sandbox. Sets its cap.")
+    ],
+    files: Annotated[
+        Path | None, typer.Option(help="A folder to give the run, without its .git.")
+    ] = None,
+    allow: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allow",
+            help="A host the run may reach over TLS; repeat for more. Without one, the hosts in "
+            "config.",
+        ),
+    ] = None,
+    no_network: Annotated[
+        bool, typer.Option("--no-network", help="Give the run no host at all.")
+    ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Check and price the run. Runs nothing.")
+    ] = False,
+    confirm: Annotated[bool, typer.Option("--confirm", help="Run it. Spends money.")] = False,
+    root: Annotated[Path, typer.Option(help="Repo root.")] = Path(),
+    config_path: Annotated[
+        Path, typer.Option("--config", help="Config file.")
+    ] = DEFAULT_CONFIG_PATH,
+) -> None:
+    """Run one command in a fresh sandbox, and record what it did and cost. Paid. Exits 2 if it
+    did not exit 0."""
+    _paid(dry_run, confirm)
+    if allow and no_network:
+        raise _fail("pass --allow or --no-network, not both")
+    try:
+        config = load_config(root / config_path)
+        settings = sandbox_module.settings(config)
+        hosts = () if no_network else tuple(allow or settings.egress)
+        the_run = sandbox_module.Run(
+            command=command,
+            purpose=purpose,
+            budget=budget,
+            lifetime_seconds=lifetime,
+            files=files,
+            hosts=hosts,
+        )
+        planned = sandbox_module.plan(the_run, config, now=spend_module.now_utc())
+        typer.echo(
+            f"One sandbox for up to {planned.lifetime_seconds} s, capped at "
+            f"${planned.cap_usd:.4f}; hosts: {', '.join(planned.hosts) or 'none'}."
+        )
+        _budget_fits(config, budget, planned.cap_usd, root)
+        if dry_run:
+            return
+        with sandbox_module.ModalBackend(settings, os.environ) as backend:
+            runner = sandbox_module.SandboxRunner(root, config, backend, by=Actor.BUILD_SESSION)
+            record = runner.run(the_run)
+    except KilnError as exc:
+        raise _fail(exc.one_line()) from exc
+    if record.stdout:
+        typer.echo(record.stdout.rstrip("\n"))
+    if record.stderr:
+        typer.echo(record.stderr.rstrip("\n"), err=True)
+    ended = "timed out" if record.timed_out else f"exited {record.exit_code}"
+    typer.echo(
+        f"Sandbox {record.sandbox_id} {ended} after {record.elapsed_seconds:.1f} s; settled at "
+        f"${record.usd:.6f}. Wrote {record.path}."
+    )
+    if record.exit_code != 0:
+        raise _fail(f"the run {ended} | see: {record.path}")
 
 
 @spend_app.callback(invoke_without_command=True)

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from kiln import cards, evals, review, spend
+from kiln import cards, evals, review, sandbox, spend
 from kiln.config import DEFAULT_CONFIG_PATH, SpendConfig, load_config
 from kiln.errors import KilnError
 
@@ -241,14 +241,17 @@ def check_evals(root: Path) -> list[Problem]:
 
 
 def check_spend(root: Path) -> list[Problem]:
-    """The spend ledger is valid and append-only, and every cached paid response has exactly
-    one settlement for its cost, against its budget (D-013)."""
+    """The spend ledger is valid and append-only, and every cached paid response and sandbox
+    run has exactly one settlement for its cost, against its budget (D-013, D-025)."""
     settings = SpendConfig()
     try:
         if (root / DEFAULT_CONFIG_PATH).is_file():
             settings = load_config(root / DEFAULT_CONFIG_PATH).spend
         ledger = spend.read_ledger(root / settings.ledger)
-        responses = review.cached_records(root)
+        responses: list[tuple[str, review.ReviewRecord | sandbox.RunRecord]] = [
+            *review.cached_records(root),
+            *sandbox.run_records(root),
+        ]
     except KilnError as exc:
         return [Problem(Path(exc.item or settings.ledger), exc.cause)]
     problems: list[Problem] = []
@@ -271,7 +274,7 @@ def check_spend(root: Path) -> list[Problem]:
             problems.append(
                 Problem(
                     Path(path),
-                    f"a paid response needs one settlement in the spend ledger; it has "
+                    f"a paid {_noun(record)} needs one settlement in the spend ledger; it has "
                     f"{len(settled)}",
                 )
             )
@@ -281,11 +284,15 @@ def check_spend(root: Path) -> list[Problem]:
             problems.append(
                 Problem(
                     Path(path),
-                    f"the ledger settles ${settled[0].usd} against {budget!r}; the response "
-                    f"records ${record.usd} against {record.budget!r}",
+                    f"the ledger settles ${settled[0].usd} against {budget!r}; the "
+                    f"{_noun(record)} records ${record.usd} against {record.budget!r}",
                 )
             )
     return problems
+
+
+def _noun(record: review.ReviewRecord | sandbox.RunRecord) -> str:
+    return "response" if isinstance(record, review.ReviewRecord) else "sandbox run"
 
 
 def check_all(root: Path) -> list[Problem]:

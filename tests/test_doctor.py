@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 import httpx
 
 from kiln.config import KilnConfig
 from kiln.doctor import PLACEHOLDER_KEY, Status, blocking, render, run_checks
+from kiln.errors import KilnError
 
 CONFIG = KilnConfig.model_validate(
     {
@@ -178,3 +179,34 @@ def test_no_secret_value_reaches_the_report() -> None:
             checks = run_checks(CONFIG, env, client)
         report = render(checks, phase=0) + "".join(c.model_dump_json() for c in checks)
         assert "s3cret" not in report
+
+
+def test_a_service_with_its_own_client_is_checked_through_it() -> None:
+    """Why: Modal is not plain HTTP, so slice 5 checks it through its own client (D-025). The
+    check runs only once its variables are set, and its answer, or its loud failure, is what
+    the doctor reports."""
+    calls: list[str] = []
+
+    def live(env: Mapping[str, str]) -> tuple[Status, str]:
+        calls.append(env["STORE_TOKEN"])
+        return Status.UNAUTHORISED, "placeholder refusal"
+
+    def broken(_env: Mapping[str, str]) -> tuple[Status, str]:
+        raise KilnError("placeholder: the token is not set")
+
+    env = {"STORE_URL": "x", "STORE_TOKEN": "placeholder"}
+    with httpx.Client(transport=httpx.MockTransport(always(200))) as client:
+        unset = run_checks(CONFIG, {}, client, {"store": live})
+        answered = run_checks(CONFIG, env, client, {"store": live})
+        failed = run_checks(CONFIG, env, client, {"store": broken})
+    store = {
+        name: next(c for c in checks if c.service == "store")
+        for name, checks in (("unset", unset), ("answered", answered), ("failed", failed))
+    }
+    assert store["unset"].status is Status.NOT_CONFIGURED
+    assert calls == ["placeholder"]
+    assert (store["answered"].status, store["answered"].detail) == (
+        Status.UNAUTHORISED,
+        "placeholder refusal",
+    )
+    assert store["failed"].status is Status.ERROR

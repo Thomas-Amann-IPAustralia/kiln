@@ -25,9 +25,11 @@ ticket passes there:
 
 **Limits, stated plainly.**
 
-- *It runs the commit's code.* ADR-0007 puts agent-written code only in a sandbox, and slice 5
-  builds one. The `local` runner is this machine, with only the environment allowlist between
-  the code and it: use it on code no agent wrote, or from inside a sandbox.
+- *It runs the commit's code.* ADR-0007 puts agent-written code only in a sandbox: the `modal`
+  runner (`sandbox_command`) gives each command its own fresh sandbox, with the checkout's files,
+  the hosts in config and nothing from this machine's environment. The `local` runner is this
+  machine, with only the environment allowlist between the code and it: use it on code no agent
+  wrote, or from inside a sandbox.
 - *A step is only as strong as what it runs.* A step that runs a test the loop may edit can be
   passed by editing the test, so steps should run files under `council/fitness/` or paths in
   `read_only`. Code written to detect that it is under test is not caught here; Tom's team and
@@ -68,6 +70,7 @@ from kiln.errors import KilnError
 from kiln.git import Git
 from kiln.ids import content_hash
 from kiln.recordfile import front_matter, write_atomic
+from kiln.sandbox import Run, SandboxRunner
 from kiln.tickets import Command, Ticket, TicketList, parse_tickets
 from kiln.vocabulary import Actor
 
@@ -327,6 +330,56 @@ def _tail(output: str, checkout: Path) -> str:
     text = output.replace(str(checkout.resolve()), ".").replace(str(checkout), ".")
     lines = text.rstrip("\n").splitlines()[-OUTPUT_LINES:]
     return "\n".join(line[:OUTPUT_LINE_CHARS] for line in lines) or "(no output)"
+
+
+def sandbox_command(runner: SandboxRunner, budget: str) -> CommandRunner:
+    """A runner that gives each command its own fresh sandbox, reserved against `budget`: the
+    checkout's files without `.git`, the hosts in config, the given environment and nothing else.
+    A command's timeout is its sandbox's lifetime. Its stdout comes first in the output, then its
+    stderr."""
+
+    def run(argv: Sequence[str], cwd: Path, env: Mapping[str, str], timeout: float) -> Finished:
+        record = runner.run(
+            Run(
+                command=argv,
+                purpose="kiln verify: one check or verification step",
+                budget=budget,
+                lifetime_seconds=timeout,
+                files=cwd,
+                hosts=runner.sandbox.egress,
+                environment=env,
+            )
+        )
+        problem = (
+            f"ran past its timeout of {timeout:g} seconds; the sandbox was stopped"
+            if record.timed_out
+            else None
+        )
+        return Finished(record.exit_code, record.stdout + record.stderr, problem)
+
+    return run
+
+
+def estimate(
+    root: Path,
+    commit: str,
+    *,
+    ref: str = DEFAULT_REF,
+    council: Path = COUNCIL_DIR,
+    ticket_ids: Iterable[str] = (),
+) -> list[int]:
+    """Each command's timeout, in the order `verify` would run them: every check, then the
+    chosen tickets' steps. Empty if the commit would be refused, since then nothing runs. Free;
+    runs nothing."""
+    git = Git(root)
+    sha = git.commit(commit, cause="the commit to verify is not here")
+    contract = read_contract(git, find_base(git, sha, ref), council)
+    chosen = _choose(contract.tickets, ticket_ids, contract.base)
+    if refused_paths(git, contract, sha):
+        return []
+    return [c.timeout_seconds for c in contract.tickets.checks] + [
+        step.timeout_seconds for ticket in chosen for step in ticket.steps
+    ]
 
 
 def environment_for(names: Iterable[str], environ: Mapping[str, str]) -> dict[str, str]:

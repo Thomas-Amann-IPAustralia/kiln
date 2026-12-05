@@ -173,7 +173,9 @@ class Runner(StrEnum):
 
     LOCAL = "local"
     """The machine the verifier ran on, with only an environment allowlist between the code and
-    it. Not a sandbox (ADR-0007); slice 5 adds one."""
+    it. Not a sandbox (ADR-0007): for code no agent wrote."""
+    MODAL = "modal"
+    """A fresh Modal sandbox for each command (`kiln.sandbox`; D-025)."""
 
 
 class Ran(Record):

@@ -216,6 +216,54 @@ class VerifierConfig(_Strict):
     a loop's code, so they get no credential."""
 
 
+Host = Annotated[
+    str,
+    Field(pattern=r"^(\*\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"),
+]
+"""A DNS name a sandbox may reach, such as `pypi.org`. `*.example.com` covers its subdomains but
+not `example.com` itself. A bare `*`, an address or a port is refused: an allowlist names hosts."""
+
+
+class SandboxPrices(_Strict):
+    """US dollars per second for a sandbox, as the provider's own pricing page shows them."""
+
+    cpu_core: Annotated[float, Field(gt=0)]
+    memory_gib: Annotated[float, Field(gt=0)]
+
+
+class SandboxConfig(_Strict):
+    """The sandbox runner on Modal (ADR-0007; D-025)."""
+
+    servers: tuple[Annotated[str, Field(pattern=r"^https://[a-z0-9.-]+$")], ...] = Field(
+        min_length=1
+    )
+    """Modal's API, and any fallback its client tries in turn."""
+    token_id_env: EnvName
+    token_secret_env: EnvName
+    app: Name
+    image: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._/-]*:[\w.-]+@sha256:[0-9a-f]{64}$")]
+    """A registry image pinned by digest, so every run starts from the same bytes."""
+    workdir: Annotated[str, Field(pattern=r"^/[A-Za-z0-9._/-]+$")]
+    cpu_cores: Annotated[float, Field(ge=0.125, le=64)]
+    memory_mib: Annotated[int, Field(ge=128, le=262_144)]
+    usd_per_second: SandboxPrices
+    prices_checked: str
+    overhead_seconds: Annotated[float, Field(ge=0, le=600)]
+    """Seconds a sandbox may be billed beyond its lifetime, for starting and stopping."""
+    egress: tuple[Host, ...]
+    credential_max_minutes: Annotated[int, Field(gt=0, le=24 * 60)]
+
+    @property
+    def server_url(self) -> str:
+        """The servers as Modal's client takes them: one string, in order, comma-separated."""
+        return ",".join(self.servers)
+
+    def usd_per_run_second(self) -> float:
+        """What one second of a sandbox at its limits can cost."""
+        prices = self.usd_per_second
+        return self.cpu_cores * prices.cpu_core + self.memory_mib / 1024 * prices.memory_gib
+
+
 class KilnConfig(_Strict):
     current_phase: Annotated[int, Field(ge=0, le=5)]
     probe_timeout_seconds: Annotated[float, Field(gt=0, le=60)] = 20.0
@@ -225,6 +273,7 @@ class KilnConfig(_Strict):
     spend: SpendConfig = SpendConfig()
     scanners: ScannersConfig | None = None
     verifier: VerifierConfig | None = None
+    sandbox: SandboxConfig | None = None
 
     @model_validator(mode="after")
     def _models_name_http_services(self) -> KilnConfig:
