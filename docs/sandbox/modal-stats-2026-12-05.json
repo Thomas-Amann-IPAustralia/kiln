@@ -1,0 +1,152 @@
+{
+ "kiln_settled_usd": 0.005926,
+ "modal_runs_cost_usd": "0.00050883",
+ "read": "2026-12-05",
+ "runs": [
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 8.133,
+   "kiln_settled_usd": 0.00043,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 0.052,
+   "modal_billed_memory_gib_seconds": 0.052,
+   "modal_cost_by_resource": {
+    "CPU": "0.00000205",
+    "Memory": "3.5E-7"
+   },
+   "modal_cost_usd": "0.00000239",
+   "modal_duration_seconds": 0.415,
+   "purpose": "kiln sandbox check: the probe run",
+   "sandbox_id": "sb-01M93KBEWWQW2ZB7QVNVSPCCWS"
+  },
+  {
+   "kiln_cap_usd": 0.002638,
+   "kiln_elapsed_seconds": 22.574,
+   "kiln_settled_usd": 0.001192,
+   "lifetime_seconds": 20,
+   "modal_billed_cpu_core_seconds": 2.457,
+   "modal_billed_memory_gib_seconds": 2.457,
+   "modal_cost_by_resource": {
+    "CPU": "0.00009685",
+    "Memory": "0.00001638"
+   },
+   "modal_cost_usd": "0.00011323",
+   "modal_duration_seconds": 19.656,
+   "purpose": "kiln sandbox check: the cap run",
+   "sandbox_id": "sb-01M93KBGTY512GG3E62TD6TJE7"
+  },
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 33.636,
+   "kiln_settled_usd": 0.001775,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 3.852,
+   "modal_billed_memory_gib_seconds": 3.852,
+   "modal_cost_by_resource": {
+    "CPU": "0.00015182",
+    "Memory": "0.00002568"
+   },
+   "modal_cost_usd": "0.00017750",
+   "modal_duration_seconds": 30.813,
+   "purpose": "D-025: what an open connection on port 443 means inside the sandbox",
+   "sandbox_id": "sb-01M93KGRMY098DNTP4E8G2N6ZE"
+  },
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 2.542,
+   "kiln_settled_usd": 0.000135,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 0.058,
+   "modal_billed_memory_gib_seconds": 0.058,
+   "modal_cost_by_resource": {
+    "CPU": "0.00000230",
+    "Memory": "3.9E-7"
+   },
+   "modal_cost_usd": "0.00000269",
+   "modal_duration_seconds": 0.467,
+   "purpose": "D-025: addresses on 443 and DNS, with the hosts in config",
+   "sandbox_id": "sb-01M93KP0VPG74ZRSQEZ9BCVT7C"
+  },
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 1.948,
+   "kiln_settled_usd": 0.000103,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 0.03,
+   "modal_billed_memory_gib_seconds": 0.03,
+   "modal_cost_by_resource": {
+    "CPU": "0.00000118",
+    "Memory": "2.0E-7"
+   },
+   "modal_cost_usd": "0.00000138",
+   "modal_duration_seconds": 0.239,
+   "purpose": "D-025: addresses on 443 and DNS, with no network",
+   "sandbox_id": "sb-01M93KP47KDMH840SA1V2TGZZ4"
+  },
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 19.831,
+   "kiln_settled_usd": 0.001047,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 2.09,
+   "modal_billed_memory_gib_seconds": 2.09,
+   "modal_cost_by_resource": {
+    "CPU": "0.00008239",
+    "Memory": "0.00001393"
+   },
+   "modal_cost_usd": "0.00009632",
+   "modal_duration_seconds": 16.722,
+   "purpose": "kiln sandbox check: the probe run",
+   "sandbox_id": "sb-01M93M314PEH6PT49RBMRPKTJW"
+  },
+  {
+   "kiln_cap_usd": 0.007914,
+   "kiln_elapsed_seconds": 2.35,
+   "kiln_settled_usd": 0.000124,
+   "lifetime_seconds": 120,
+   "modal_billed_cpu_core_seconds": 0.023,
+   "modal_billed_memory_gib_seconds": 0.023,
+   "modal_cost_by_resource": {
+    "CPU": "9.0E-7",
+    "Memory": "1.5E-7"
+   },
+   "modal_cost_usd": "0.00000106",
+   "modal_duration_seconds": 0.184,
+   "purpose": "kiln sandbox check: the closed run, given no host",
+   "sandbox_id": "sb-01M93M3M035Q5M0YSAV1V375WX"
+  },
+  {
+   "kiln_cap_usd": 0.002638,
+   "kiln_elapsed_seconds": 21.218,
+   "kiln_settled_usd": 0.00112,
+   "lifetime_seconds": 20,
+   "modal_billed_cpu_core_seconds": 2.479,
+   "modal_billed_memory_gib_seconds": 2.479,
+   "modal_cost_by_resource": {
+    "CPU": "0.00009773",
+    "Memory": "0.00001653"
+   },
+   "modal_cost_usd": "0.00011426",
+   "modal_duration_seconds": 19.836,
+   "purpose": "kiln sandbox check: the cap run",
+   "sandbox_id": "sb-01M93M3NX9WANDDGVZG2JPB2YM"
+  }
+ ],
+ "source": "Modal's client 1.6.4: Sandbox._experimental_stats() for each run, and Workspace.billing.summary() for December 2026",
+ "workspace_december": {
+  "adjustments": {
+   "Credits": "0",
+   "Free Storage": "0",
+   "Network Egress Allowance": "-0.00000108",
+   "Plan Cost": "0",
+   "Reservation Adjustment": "0"
+  },
+  "billed_cost": "0",
+  "metered_cost_breakdown": {
+   "Deployed Apps": "0.00073199",
+   "LLM Tokens": "0",
+   "Network Egress": "0.00000108",
+   "Volumes": "0"
+  }
+ }
+}
