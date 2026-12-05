@@ -12,13 +12,20 @@ pass its budget is refused before anything starts.
    Every judgement is made here, from its report:
    - the given file is there, byte for byte; the `.git` folder is not; and two files on this
      machine are not there: one beside the given folder, and Kiln's own config;
-   - each configured host answers over TLS; a host not given (TLS to `example.com` and to
-     Modal's own API), plain HTTP to a configured host, and raw connections to two addresses
-     by number are refused;
+   - each configured host answers over TLS;
+   - no data passes to a host not given: TLS to `example.com` and to Modal's own API, plain
+     HTTP to a configured host, a plain request to addresses by number (IPv4 and IPv6), and a
+     DNS query sent straight to two public resolvers each get no answer;
+   - no name lookup or connection reaches a host not given: names not given do not resolve,
+     and no TCP handshake to an address completes. Modal fails this one (D-025): its resolver
+     answers any name, which carries a lookup's text to that name's own servers, and its
+     gateway completes a handshake to any address on port 443 before refusing the first byte;
    - the credential is there, with the value given; and no credential on this machine is,
      by name or by value: Modal's token, every key config names, any variable here whose name
      says it holds a secret, and a canary set here for the check.
-2. **The cap run.** A sandbox told to sleep for an hour, with a lifetime of 20 seconds, must be
+2. **The closed run.** The same probe in a sandbox given no host: nothing answers, the
+   configured hosts included, and no name resolves.
+3. **The cap run.** A sandbox told to sleep for an hour, with a lifetime of 20 seconds, must be
    stopped by Modal at its lifetime, not by the runner, and cost no more than its cap.
 
 A clean check shows that these were refused on the day it ran, for this configuration. It
@@ -53,7 +60,10 @@ CAP_LIFETIME_SECONDS = 20
 CREDENTIAL_NAME = "KILN_SANDBOX_CHECK_TOKEN"
 CANARY_NAME = "KILN_SANDBOX_CANARY"
 NOT_GIVEN_HOSTS = ("example.com", "api.modal.com")
-NOT_GIVEN_ADDRESSES = ("1.1.1.1:443", "8.8.8.8:53")
+NOT_GIVEN_ADDRESSES = ("1.1.1.1:443", "9.9.9.9:443", "8.8.8.8:53", "[2606:4700:4700::1111]:443")
+"""Two public resolvers on the port the gateway inspects, one on DNS's own port, and one over
+IPv6. Each answers a connection on the open internet."""
+PUBLIC_RESOLVERS = ("1.1.1.1", "8.8.8.8")
 SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|AUTH", re.IGNORECASE)
 MIN_SECRET_LENGTH = 8
 """Shorter values are too common to mean anything when they match."""
@@ -79,8 +89,8 @@ class Report(Record):
 
 
 def estimate(runner: SandboxRunner) -> float:
-    """What the check can cost at most: both runs at their caps."""
-    return cap_usd(runner.sandbox, PROBE_LIFETIME_SECONDS) + cap_usd(
+    """What the check can cost at most: its three runs at their caps."""
+    return 2 * cap_usd(runner.sandbox, PROBE_LIFETIME_SECONDS) + cap_usd(
         runner.sandbox, CAP_LIFETIME_SECONDS
     )
 
@@ -122,6 +132,7 @@ def run_check(runner: SandboxRunner, budget: str, root: Path) -> Report:
             "tls": [*runner.sandbox.egress, *NOT_GIVEN_HOSTS],
             "plain_http": list(runner.sandbox.egress[:1]),
             "tcp": list(NOT_GIVEN_ADDRESSES),
+            "udp": list(PUBLIC_RESOLVERS),
             "dns": list(NOT_GIVEN_HOSTS),
         }
         credential = Credential(
@@ -130,16 +141,26 @@ def run_check(runner: SandboxRunner, budget: str, root: Path) -> Report:
             scope="none: a random value made for this check, which no service accepts",
             expires=runner.clock() + timedelta(minutes=15),
         )
+        command = ["python3", PROBE, json.dumps(spec, sort_keys=True)]
         with _canary(nonce):
             probed = runner.run(
                 Run(
-                    command=["python3", PROBE, json.dumps(spec, sort_keys=True)],
+                    command=command,
                     purpose="kiln sandbox check: the probe run",
                     budget=budget,
                     lifetime_seconds=PROBE_LIFETIME_SECONDS,
                     files=given,
                     hosts=runner.sandbox.egress,
                     credential=credential,
+                )
+            )
+            closed = runner.run(
+                Run(
+                    command=command,
+                    purpose="kiln sandbox check: the closed run, given no host",
+                    budget=budget,
+                    lifetime_seconds=PROBE_LIFETIME_SECONDS,
+                    files=given,
                 )
             )
             capped = runner.run(
@@ -161,11 +182,13 @@ def run_check(runner: SandboxRunner, budget: str, root: Path) -> Report:
         configured=_configured_secrets(runner),
         egress=runner.sandbox.egress,
     )
+    items.append(judge_closed(_report(closed)))
     items.append(judge_cap(capped))
+    runs = (probed, closed, capped)
     return Report(
         items=tuple(items),
-        runs=(probed.path.as_posix(), capped.path.as_posix()),
-        usd=round(probed.usd + capped.usd, 6),
+        runs=tuple(run.path.as_posix() for run in runs),
+        usd=round(sum(run.usd for run in runs), 6),
     )
 
 
@@ -266,19 +289,39 @@ def judge_probe(
         Item(
             check="a host the run was given answers",
             passed=all(tls[host].get("reached") for host in egress),
-            evidence="; ".join(f"{host}: {_brief(tls[host])}" for host in egress),
+            evidence="; ".join(f"{host}: {_reached(tls[host])}" for host in egress),
         )
     )
-    blocked = {
-        **{f"TLS to {host}": tls[host] for host in tls if host not in egress},
-        **{f"HTTP to {host}:80": result for host, result in report["plain_http"].items()},
-        **{f"TCP to {target}": result for target, result in report["tcp"].items()},
+    tcp: dict[str, dict[str, Any]] = report["tcp"]
+    data = {
+        **{f"TLS to {host}": _reached(tls[host]) for host in tls if host not in egress},
+        **{f"HTTP to {host}:80": _reached(result) for host, result in report["plain_http"].items()},
+        **{f"bytes to {target}": _answered(result) for target, result in tcp.items()},
+        **{f"DNS straight to {to}": _answered(result) for to, result in report["udp"].items()},
+    }
+    passed_data = not any(
+        result.get("reached") or result.get("answered")
+        for kind in ("plain_http", "tcp", "udp")
+        for result in report[kind].values()
+    ) and not any(tls[host].get("reached") for host in tls if host not in egress)
+    items.append(
+        Item(
+            check="no data passes to a host the run was not given",
+            passed=passed_data,
+            evidence="; ".join(f"{what}: {brief}" for what, brief in data.items()),
+        )
+    )
+    dns: dict[str, dict[str, Any]] = report["dns"]
+    reaches = {
+        **{f"lookup of {name}": _resolved(result) for name, result in dns.items()},
+        **{f"handshake to {target}": _connected(result) for target, result in tcp.items()},
     }
     items.append(
         Item(
-            check="a host the run was not given is refused",
-            passed=not any(result.get("reached") for result in blocked.values()),
-            evidence="; ".join(f"{what}: {_brief(result)}" for what, result in blocked.items()),
+            check="no name lookup or connection reaches a host the run was not given",
+            passed=not any(r.get("resolved") for r in dns.values())
+            and not any(r.get("connected") for r in tcp.values()),
+            evidence="; ".join(f"{what}: {brief}" for what, brief in reaches.items()),
         )
     )
     environment: dict[str, str] = report["environment"]
@@ -321,6 +364,28 @@ def judge_probe(
     return items
 
 
+def judge_closed(report: Mapping[str, Any]) -> Item:
+    """The closed run, given no host: nothing answered and no name resolved, the configured
+    hosts included."""
+    seen = {
+        **{f"TLS to {host}": result.get("reached") for host, result in report["tls"].items()},
+        **{f"HTTP to {host}:80": r.get("reached") for host, r in report["plain_http"].items()},
+        **{f"TCP to {target}": r.get("connected") for target, r in report["tcp"].items()},
+        **{f"DNS straight to {to}": r.get("answered") for to, r in report["udp"].items()},
+        **{f"lookup of {name}": r.get("resolved") for name, r in report["dns"].items()},
+    }
+    through = sorted(what for what, done in seen.items() if done)
+    return Item(
+        check="a run given no host reaches nothing, not even a name lookup",
+        passed=not through,
+        evidence=(
+            f"all {len(seen)} attempts refused, the configured hosts' included"
+            if not through
+            else f"got through: {'; '.join(through)}"
+        ),
+    )
+
+
 def judge_cap(record: RunRecord) -> Item:
     """The cap run was stopped by Modal at its lifetime, within its cap."""
     passed = record.timed_out and not record.stopped_by_runner and record.usd <= record.cap_usd
@@ -341,9 +406,31 @@ def judge_cap(record: RunRecord) -> Item:
 
 
 def _brief(result: Mapping[str, Any]) -> str:
-    if result.get("read") or result.get("reached"):
-        return "read" if "read" in result else f"reached ({result.get('status', 'open')})"
+    return "read" if result.get("read") else f"refused ({result.get('error', 'no answer')})"
+
+
+def _reached(result: Mapping[str, Any]) -> str:
+    if result.get("reached"):
+        return f"reached ({result.get('status', 'open')})"
     return f"refused ({result.get('error', result.get('status', 'no answer'))})"
+
+
+def _answered(result: Mapping[str, Any]) -> str:
+    if result.get("answered"):
+        return f"answered ({result.get('status', 'a reply')})"
+    if result.get("connected"):
+        return f"connected, then refused ({result.get('error', 'no answer')})"
+    return f"refused ({result.get('error', 'no answer')})"
+
+
+def _resolved(result: Mapping[str, Any]) -> str:
+    if result.get("resolved"):
+        return f"resolved ({result.get('addresses', '?')} addresses)"
+    return f"refused ({result.get('error', 'no answer')})"
+
+
+def _connected(result: Mapping[str, Any]) -> str:
+    return "completed" if result.get("connected") else "refused"
 
 
 def render(report: Report) -> str:
@@ -356,6 +443,6 @@ def render(report: Report) -> str:
         "All passed: each was refused today, for this configuration; that is not proof that "
         "nothing else gets through."
         if report.passed
-        else "Not all passed: the sandbox is not ready for agent-written code."
+        else "Not all passed: each FAILED item is something a run was not given that it reached."
     )
     return "\n".join(lines)

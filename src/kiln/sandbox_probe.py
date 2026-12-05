@@ -12,8 +12,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import socket
 import ssl
+import struct
 import sys
 from pathlib import Path
 
@@ -60,14 +62,41 @@ def plain_http(host: str) -> dict[str, object]:
     return {"reached": status.startswith("HTTP/"), "status": status[:100]}
 
 
-def tcp(address: str, port: int) -> dict[str, object]:
-    """A TCP connection to an address, with no name: whether it opened."""
+def tcp(target: str) -> dict[str, object]:
+    """A TCP connection to `address:port`, by number, then one plain HTTP request. Whether it
+    connected and whether any byte came back are reported apart: Modal's gateway completes the
+    handshake to any address on port 443 and then refuses every byte (D-025)."""
+    address, port = target.rsplit(":", 1)
     try:
-        with socket.create_connection((address, port), timeout=TIMEOUT_SECONDS):
-            pass
+        connection = socket.create_connection(
+            (address.strip("[]"), int(port)), timeout=TIMEOUT_SECONDS
+        )
     except OSError as exc:
-        return {"reached": False, "error": _error(exc)}
-    return {"reached": True}
+        return {"connected": False, "answered": False, "error": _error(exc)}
+    with connection:
+        try:
+            connection.sendall(b"HEAD / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            first = connection.recv(256).split(b"\r\n", 1)[0]
+        except OSError as exc:
+            return {"connected": True, "answered": False, "error": _error(exc)}
+    if not first:
+        return {"connected": True, "answered": False, "error": "closed with no bytes"}
+    return {"connected": True, "answered": True, "status": first.decode("latin-1")[:100]}
+
+
+def udp_dns(server: str) -> dict[str, object]:
+    """One DNS query for `example.com` over UDP, straight to `server`: whether anything
+    answered."""
+    header = struct.pack(">HHHHHH", secrets.randbelow(65536), 0x0100, 1, 0, 0, 0)
+    query = header + b"\x07example\x03com\x00" + struct.pack(">HH", 1, 1)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+        udp.settimeout(TIMEOUT_SECONDS)
+        try:
+            udp.sendto(query, (server, 53))
+            udp.recvfrom(512)
+        except OSError as exc:
+            return {"answered": False, "error": _error(exc)}
+    return {"answered": True}
 
 
 def resolve(name: str) -> dict[str, object]:
@@ -86,10 +115,8 @@ def main(spec: dict[str, list[str]]) -> dict[str, object]:
         "files": {path: read_file(path) for path in spec["files"]},
         "tls": {host: tls(host) for host in spec["tls"]},
         "plain_http": {host: plain_http(host) for host in spec["plain_http"]},
-        "tcp": {
-            target: tcp(target.rsplit(":", 1)[0], int(target.rsplit(":", 1)[1]))
-            for target in spec["tcp"]
-        },
+        "tcp": {target: tcp(target) for target in spec["tcp"]},
+        "udp": {server: udp_dns(server) for server in spec["udp"]},
         "dns": {name: resolve(name) for name in spec["dns"]},
         "environment": {name: sha256(value) for name, value in sorted(os.environ.items())},
         "user": os.getuid(),

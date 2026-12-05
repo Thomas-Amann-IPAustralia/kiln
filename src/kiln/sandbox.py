@@ -7,8 +7,10 @@ nothing from the machine that starts it:
    copied, `.git` folders are left out (history is not what a run is given), and a link to
    anything outside the folder is refused. Modal's upload follows links, so a checkout holding a
    link to a file on this machine would otherwise carry that file into the sandbox.
-2. **Hosts:** TLS on port 443 to each named host, and nothing else: Modal matches the name in
-   the TLS handshake and resolves it itself. With no host, the network is blocked outright.
+2. **Hosts:** data passes only over TLS on port 443 to each named host: Modal matches the name
+   in the TLS handshake and resolves it itself. With no host, the network is blocked outright,
+   name lookups included. With hosts, a run can still look up any name and open a handshake to
+   any address on port 443 (the first limit below).
 3. **At most one credential,** scoped and short-lived: it must say what it can do and expire
    within `credential_max_minutes` of the run's start. It is one environment variable in the
    sandbox, through a Modal secret made for the run. Its value is never recorded: it is struck
@@ -26,6 +28,11 @@ written to `docs/sandbox/runs/<sandbox id>.json` and settles its reservation.
 
 **Limits, stated plainly.**
 
+- *With hosts, name lookups and handshakes leave the sandbox* (observed 2026-12-05; D-025).
+  Modal's resolver answers any name, so a lookup's text reaches that name's own servers and
+  their answer comes back: a run given any host can send data to, and read it from, anyone who
+  runs a domain. A TCP handshake to any address on port 443 also completes before the first
+  byte is refused. Neither is open to a run given no host.
 - *Domain fronting.* Modal's own page says a TLS route can be reached with an allowed name in
   the handshake and another host behind it. The allowlist narrows where a run's traffic goes; it
   does not stop a determined workload from reaching a host that shares a front.

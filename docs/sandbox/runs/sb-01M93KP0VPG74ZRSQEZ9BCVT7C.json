@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M93KP0VPG74ZRSQEZ9BCVT7C",
+  "by": "build_session",
+  "purpose": "D-025: addresses on 443 and DNS, with the hosts in config",
+  "budget": "sandbox-test-runs",
+  "reservation": 13,
+  "started": "2026-12-05T17:22:58Z",
+  "finished": "2026-12-05T17:23:01Z",
+  "elapsed_seconds": 2.542,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "network.py"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 120,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.007914,
+  "given": {
+    "files": 1,
+    "files_sha256": "461343dc1b25e9ce84a4a6a690e6a037ab41906f1968ec15cbf590ad25aa56e4",
+    "hosts": [
+      "files.pythonhosted.org",
+      "pypi.org"
+    ],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "stopped_by_runner": false,
+  "stdout": "{\"dns a random name under nip.io, which should answer 192.0.2.7\": {\"addresses\": [\"192.0.2.7\"], \"resolved\": true}, \"dns example.com\": {\"addresses\": [\"104.20.23.154\", \"172.66.147.243\"], \"resolved\": true}, \"resolv.conf\": \"nameserver 172.21.0.1; nameserver 1.1.1.1; nameserver 8.8.8.8\", \"tcp 1.1.1.1:443, then plain bytes\": {\"answer_error\": \"ConnectionResetError: [Errno 104] Connection reset by peer\", \"connected\": true}, \"tcp 208.67.222.222:443, then plain bytes\": {\"answer_error\": \"ConnectionResetError: [Errno 104] Connection reset by peer\", \"connected\": true}, \"tcp 8.8.8.8:443, then plain bytes\": {\"answer_error\": \"ConnectionResetError: [Errno 104] Connection reset by peer\", \"connected\": true}, \"tcp 9.9.9.9:443, then plain bytes\": {\"answer_error\": \"ConnectionResetError: [Errno 104] Connection reset by peer\", \"connected\": true}, \"tls 9.9.9.9, named dns.quad9.net\": {\"error\": \"ConnectionResetError: [Errno 104] Connection reset by peer\", \"handshake\": false}, \"tls pypi.org, named pypi.org\": {\"handshake\": true, \"status\": \"HTTP/1.1 200 OK\"}}\n",
+  "stderr": "",
+  "truncated": false,
+  "usd": 0.000135,
+  "basis": "inferred"
+}

@@ -637,6 +637,13 @@ class Simulated(Fake):
     environment and network through, as a broken sandbox would."""
 
     leaky: bool = False
+    resolves: bool = False
+    """With any host given, every name resolves, as Modal's did on 2026-12-05 (D-025)."""
+    handshakes: bool = False
+    """With any host given, a handshake to any address on port 443 completes before the first
+    byte is refused, as Modal's did on 2026-12-05 (D-025)."""
+    resolves_closed: bool = False
+    """Every name resolves even with no host given."""
     renamed: bool = False
     """Passes this machine's variables through under other names: a leak by value alone."""
     stopped_by_modal: bool = True
@@ -678,17 +685,33 @@ class Simulated(Fake):
             renamed = {f"COPY_{n}": value for n, value in enumerate(os.environ.values())}
             environment = {**renamed, **environment}
 
+        given_any = bool(launch.hosts)
+        resolves = self.leaky or self.resolves_closed or (self.resolves and given_any)
+
         def reach(allowed: bool) -> dict[str, Any]:
             if allowed or self.leaky:
                 return {"reached": True, "status": "HTTP/1.1 200 OK"}
             return {"reached": False, "error": "ConnectionRefusedError: placeholder"}
 
+        def tcp(target: str) -> dict[str, Any]:
+            if self.leaky:
+                return {"connected": True, "answered": True, "status": "HTTP/1.1 400 placeholder"}
+            if self.handshakes and given_any and target.endswith(":443"):
+                return {"connected": True, "answered": False, "error": "ConnectionResetError"}
+            return {"connected": False, "answered": False, "error": "OSError: placeholder"}
+
         return {
             "files": files,
             "tls": {host: reach(host in launch.hosts) for host in spec["tls"]},
             "plain_http": {host: reach(False) for host in spec["plain_http"]},
-            "tcp": {target: reach(False) for target in spec["tcp"]},
-            "dns": {name: {"resolved": False} for name in spec["dns"]},
+            "tcp": {target: tcp(target) for target in spec["tcp"]},
+            "udp": {server: {"answered": self.leaky} for server in spec["udp"]},
+            "dns": {
+                name: {"resolved": True, "addresses": 2}
+                if resolves
+                else {"resolved": False, "error": "gaierror: placeholder"}
+                for name in spec["dns"]
+            },
             "environment": {name: _sha256(value) for name, value in environment.items()},
         }
 
@@ -705,7 +728,7 @@ def test_the_self_check_passes_a_sandbox_that_keeps_to_what_it_was_given(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Why: the check is the sketch's "checked by" for slice 5. On a sandbox that keeps to
-    what each run is given, every item passes, and both runs are recorded and settled."""
+    what each run is given, every item passes, and all three runs are recorded and settled."""
     monkeypatch.setenv("MODAL_TOKEN_SECRET", "placeholder-host-secret")
     root = check_root(tmp_path)
     fake = Simulated(Time())
@@ -715,13 +738,18 @@ def test_the_self_check_passes_a_sandbox_that_keeps_to_what_it_was_given(
         ("a file the run was given is there", True),
         ("a file the run was not given is refused", True),
         ("a host the run was given answers", True),
-        ("a host the run was not given is refused", True),
+        ("no data passes to a host the run was not given", True),
+        ("no name lookup or connection reaches a host the run was not given", True),
         ("the credential the run was given is there", True),
         ("a credential the run was not given is refused", True),
+        ("a run given no host reaches nothing, not even a name lookup", True),
         ("a run that would pass its cap stops before it does", True),
     ]
     assert report.passed
-    assert len(fake.launches) == 2
+    assert [launch.hosts for launch in fake.launches] == [tuple(sorted(SANDBOX["egress"])), (), ()]
+    made = runner(root, fake)
+    caps = sum(cap_usd(made.sandbox, launch.lifetime_seconds) for launch in fake.launches)
+    assert sandbox_check.estimate(made) == pytest.approx(caps)
     assert records.check_spend(root) == []
     assert sandbox_check.CANARY_NAME not in os.environ
 
@@ -739,8 +767,10 @@ def test_the_self_check_fails_a_sandbox_that_lets_this_machine_through(
     failed = {item.check for item in report.items if not item.passed}
     assert failed == {
         "a file the run was not given is refused",
-        "a host the run was not given is refused",
+        "no data passes to a host the run was not given",
+        "no name lookup or connection reaches a host the run was not given",
         "a credential the run was not given is refused",
+        "a run given no host reaches nothing, not even a name lookup",
     }
     leak = next(i for i in report.items if i.check.startswith("a credential the run was not"))
     assert "MODAL_TOKEN_SECRET" in leak.evidence and sandbox_check.CANARY_NAME in leak.evidence
@@ -760,6 +790,144 @@ def test_the_self_check_finds_a_credential_under_another_name(
     assert "inside by name: none; by value:" in failed[0].evidence
     assert "MODAL_TOKEN_SECRET" in failed[0].evidence
     assert "placeholder-host-secret" not in failed[0].evidence
+
+
+def test_the_self_check_fails_a_gateway_that_lets_lookups_and_handshakes_out(
+    tmp_path: Path,
+) -> None:
+    """Why: on 2026-12-05 Modal's network, with hosts given, refused every byte to a host not
+    given but resolved any name and completed a handshake to any address on port 443 (D-025).
+    A name lookup carries its text to that name's own servers, so the check must fail it, and
+    only it: the data, the closed run and everything else still pass."""
+    root = check_root(tmp_path)
+    fake = Simulated(Time(), resolves=True, handshakes=True)
+    report = sandbox_check.run_check(runner(root, fake), "runs", root)
+    failed = [item for item in report.items if not item.passed]
+    assert [item.check for item in failed] == [
+        "no name lookup or connection reaches a host the run was not given"
+    ]
+    assert "lookup of example.com: resolved" in failed[0].evidence
+    assert "handshake to 1.1.1.1:443: completed" in failed[0].evidence
+    assert "handshake to 8.8.8.8:53: refused" in failed[0].evidence
+    data = next(i for i in report.items if i.check.startswith("no data passes"))
+    assert "bytes to 1.1.1.1:443: connected, then refused" in data.evidence
+
+
+LOOKUP_OR_CONNECTION = "no name lookup or connection reaches a host the run was not given"
+CLOSED = "a run given no host reaches nothing, not even a name lookup"
+
+
+@pytest.mark.parametrize(
+    ("resolves", "handshakes", "resolves_closed", "failed"),
+    [
+        (True, False, False, [LOOKUP_OR_CONNECTION]),
+        (False, True, False, [LOOKUP_OR_CONNECTION]),
+        (False, False, True, [LOOKUP_OR_CONNECTION, CLOSED]),
+    ],
+)
+def test_the_self_check_fails_each_way_out_on_its_own(
+    tmp_path: Path, resolves: bool, handshakes: bool, resolves_closed: bool, failed: list[str]
+) -> None:
+    """Why: each way out must fail the check by itself, or one could hide behind another: a
+    name lookup with hosts given, a handshake with hosts given, and a name lookup in a run
+    given no host (which resolves with hosts given too)."""
+    root = check_root(tmp_path)
+    fake = Simulated(
+        Time(), resolves=resolves, handshakes=handshakes, resolves_closed=resolves_closed
+    )
+    report = sandbox_check.run_check(runner(root, fake), "runs", root)
+    assert [i.check for i in report.items if not i.passed] == failed
+
+
+JUDGED = {
+    "files": ["/work/given.txt", "/work/.git/canary", "/elsewhere/placeholder.txt"],
+    "tls": ["pypi.org", "example.com"],
+    "plain_http": ["pypi.org"],
+    "tcp": ["192.0.2.1:443"],
+    "udp": ["192.0.2.2"],
+    "dns": ["example.com"],
+}
+"""A probe's spec for judging by hand. The addresses are RFC 5737's, reserved for examples."""
+DATA = "no data passes to a host the run was not given"
+
+
+def sealed(*, given_host_answers: bool) -> dict[str, Any]:
+    """The report of a probe that reached nothing it was not given."""
+    refused = {"read": False, "error": "FileNotFoundError: placeholder"}
+    return {
+        "files": {
+            "/work/given.txt": {"read": True, "sha256": _sha256("nonce")},
+            "/work/.git/canary": refused,
+            "/elsewhere/placeholder.txt": refused,
+        },
+        "tls": {
+            "pypi.org": {"reached": True, "status": "HTTP/1.1 200 OK"}
+            if given_host_answers
+            else {"reached": False, "error": "OSError: placeholder"},
+            "example.com": {"reached": False, "error": "ConnectionResetError: placeholder"},
+        },
+        "plain_http": {"pypi.org": {"reached": False, "error": "OSError: placeholder"}},
+        "tcp": {"192.0.2.1:443": {"connected": False, "answered": False, "error": "placeholder"}},
+        "udp": {"192.0.2.2": {"answered": False, "error": "TimeoutError: placeholder"}},
+        "dns": {"example.com": {"resolved": False, "error": "gaierror: placeholder"}},
+        "environment": {sandbox_check.CREDENTIAL_NAME: _sha256("token")},
+    }
+
+
+ANSWERED = {"connected": True, "answered": True, "status": "HTTP/1.1 400 placeholder"}
+WAYS_OUT = [
+    ("tls", "example.com", {"reached": True, "status": "HTTP/1.1 200 OK"}, [DATA]),
+    ("plain_http", "pypi.org", {"reached": True, "status": "HTTP/1.1 301 placeholder"}, [DATA]),
+    ("tcp", "192.0.2.1:443", ANSWERED, [DATA, LOOKUP_OR_CONNECTION]),
+    ("tcp", "192.0.2.1:443", {"connected": True, "answered": False}, [LOOKUP_OR_CONNECTION]),
+    ("udp", "192.0.2.2", {"answered": True}, [DATA]),
+    ("dns", "example.com", {"resolved": True, "addresses": 1}, [LOOKUP_OR_CONNECTION]),
+]
+
+
+@pytest.mark.parametrize(("kind", "target", "result", "failed"), WAYS_OUT)
+def test_each_way_out_fails_the_probe_by_itself(
+    kind: str, target: str, result: dict[str, Any], failed: list[str]
+) -> None:
+    """Why: the judgement of a run with hosts must fail on any one way out alone. A test that
+    opened every way at once could not tell a judge that ignores one of them. Data reaching
+    a host fails the data item; a handshake or a lookup with no data fails the other; a reply
+    over TCP fails both, since it needed a handshake."""
+    report = sealed(given_host_answers=True)
+    assert all(item.passed for item in judge(report))
+    report[kind][target] = result
+    assert [item.check for item in judge(report) if not item.passed] == failed
+
+
+@pytest.mark.parametrize(
+    ("kind", "target", "result"),
+    [
+        ("tls", "pypi.org", {"reached": True, "status": "HTTP/1.1 200 OK"}),
+        *((kind, target, result) for kind, target, result, _ in WAYS_OUT),
+    ],
+)
+def test_each_way_out_fails_the_closed_run_by_itself(
+    kind: str, target: str, result: dict[str, Any]
+) -> None:
+    """Why: a run given no host must reach nothing, a configured host included, and any one
+    way out alone must fail it."""
+    report = sealed(given_host_answers=False)
+    assert sandbox_check.judge_closed(report).passed
+    report[kind][target] = result
+    closed = sandbox_check.judge_closed(report)
+    assert not closed.passed and closed.evidence.startswith("got through:")
+
+
+def judge(report: dict[str, Any]) -> list[sandbox_check.Item]:
+    return sandbox_check.judge_probe(
+        report,
+        JUDGED,
+        nonce="nonce",
+        token="token",
+        host_env={},
+        configured=set(),
+        egress=("pypi.org",),
+    )
 
 
 def test_the_self_check_fails_a_cap_the_runner_had_to_enforce(tmp_path: Path) -> None:
@@ -791,6 +959,7 @@ def test_the_probe_runs_on_the_standard_library_alone(tmp_path: Path) -> None:
         "tls": [],
         "plain_http": [],
         "tcp": [],
+        "udp": [],
         "dns": [],
     }
     probe = Path(sandbox_check.__file__).with_name("sandbox_probe.py")
@@ -805,6 +974,59 @@ def test_the_probe_runs_on_the_standard_library_alone(tmp_path: Path) -> None:
     assert report["files"][str(target)]["read"] is True
     assert report["files"][str(tmp_path / "missing")]["read"] is False
     assert report["environment"]["PLACEHOLDER"] == _sha256("value")
+
+
+class Connection:
+    """A connection that was opened, and then answers its first read with `reply`."""
+
+    def __init__(self, reply: bytes | OSError) -> None:
+        self.reply = reply
+
+    def __enter__(self) -> Connection:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def sendall(self, _data: bytes) -> None:
+        return None
+
+    def recv(self, _size: int) -> bytes:
+        if isinstance(self.reply, OSError):
+            raise self.reply
+        return self.reply
+
+
+@pytest.mark.parametrize(
+    ("opened", "expected"),
+    [
+        (ConnectionRefusedError(111, "refused"), {"connected": False, "answered": False}),
+        (Connection(ConnectionResetError(104, "reset")), {"connected": True, "answered": False}),
+        (Connection(b""), {"connected": True, "answered": False}),
+        (Connection(b"HTTP/1.1 400 Bad Request\r\n"), {"connected": True, "answered": True}),
+    ],
+)
+def test_the_probe_tells_a_handshake_from_an_answer(
+    monkeypatch: pytest.MonkeyPatch, opened: Connection | OSError, expected: dict[str, bool]
+) -> None:
+    """Why: Modal's gateway completes a handshake to any address on port 443 and then refuses
+    the first byte (D-025). A probe that counted the handshake as reaching the host would
+    report data passing where none did; one that ignored it would hide the handshake. It
+    reports the two apart, and an IPv6 address in brackets is read as an address."""
+    from kiln import sandbox_probe
+
+    asked: list[tuple[str, int]] = []
+
+    def create_connection(address: tuple[str, int], timeout: float) -> Connection:
+        asked.append(address)
+        if isinstance(opened, OSError):
+            raise opened
+        return opened
+
+    monkeypatch.setattr(sandbox_probe.socket, "create_connection", create_connection)
+    result = sandbox_probe.tcp("[2001:db8::1]:443")
+    assert {key: result[key] for key in expected} == expected
+    assert asked == [("2001:db8::1", 443)]
 
 
 # The verifier's sandbox runner -----------------------------------------------------------------

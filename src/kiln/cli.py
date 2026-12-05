@@ -388,7 +388,7 @@ def sandbox_check(
             + sandbox_module.cap_usd(settings, sandbox_check_module.CAP_LIFETIME_SECONDS),
             6,
         )
-        typer.echo(f"Two sandboxes, up to ${bound:.4f} in all.")
+        typer.echo(f"Three sandboxes, up to ${bound:.4f} in all.")
         _budget_fits(config, budget, bound, root)
         if dry_run:
             return

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M93KP47KDMH840SA1V2TGZZ4",
+  "by": "build_session",
+  "purpose": "D-025: addresses on 443 and DNS, with no network",
+  "budget": "sandbox-test-runs",
+  "reservation": 15,
+  "started": "2026-12-05T17:23:02Z",
+  "finished": "2026-12-05T17:23:04Z",
+  "elapsed_seconds": 1.948,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "network.py"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 120,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.007914,
+  "given": {
+    "files": 1,
+    "files_sha256": "461343dc1b25e9ce84a4a6a690e6a037ab41906f1968ec15cbf590ad25aa56e4",
+    "hosts": [],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "stopped_by_runner": false,
+  "stdout": "{\"dns a random name under nip.io, which should answer 192.0.2.7\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"resolved\": false}, \"dns example.com\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"resolved\": false}, \"resolv.conf\": \"nameserver 172.21.0.1; nameserver 1.1.1.1; nameserver 8.8.8.8\", \"tcp 1.1.1.1:443, then plain bytes\": {\"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"tcp 208.67.222.222:443, then plain bytes\": {\"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"tcp 8.8.8.8:443, then plain bytes\": {\"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"tcp 9.9.9.9:443, then plain bytes\": {\"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"tls 9.9.9.9, named dns.quad9.net\": {\"error\": \"OSError: [Errno 101] Network is unreachable\", \"handshake\": false}, \"tls pypi.org, named pypi.org\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"handshake\": false}}\n",
+  "stderr": "",
+  "truncated": false,
+  "usd": 0.000103,
+  "basis": "inferred"
+}

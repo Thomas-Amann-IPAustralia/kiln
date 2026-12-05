@@ -210,9 +210,10 @@ sandbox:
   # Seconds a sandbox may be billed beyond its lifetime, for starting and stopping. Assumed until
   # the first runs are compared with Modal's own figures (D-025).
   overhead_seconds: 30
-  # The hosts every run may reach: TLS on port 443 to these names, and nothing else. The charter
-  # opens the network "for packages and documentation" (coding-swarm.md); these are Python's
-  # package index. Adding a host is Tom's decision (AGENTS.md, "Policy").
+  # The hosts a run may send data to: TLS on port 443 to these names. The charter opens the
+  # network "for packages and documentation" (coding-swarm.md); these are Python's package index.
+  # A run given any host can still look up any name, which carries data out (D-025). Adding a
+  # host is Tom's decision (AGENTS.md, "Policy").
   egress: [pypi.org, files.pythonhosted.org]
   # A run's one credential must expire within this many minutes of the run's start.
   credential_max_minutes: 60
