@@ -8,3 +8,5 @@
 {"entry": 8, "kind": "settle", "at": "2026-12-05T17:17:15Z", "reservation": 7, "usd": 0.00043, "outcome": "exited 0", "basis": "inferred", "record": "docs/sandbox/runs/sb-01M93KBEWWQW2ZB7QVNVSPCCWS.json", "by": "build_session"}
 {"entry": 9, "kind": "reserve", "at": "2026-12-05T17:17:15Z", "budget": "sandbox-test-runs", "usd": 0.002638, "command": "kiln sandbox", "ref": "sha256:d6e387f5f3bb61fd870ea785be43d3394284ca38fe223adad5abe1e90e5ac722", "by": "build_session"}
 {"entry": 10, "kind": "settle", "at": "2026-12-05T17:17:37Z", "reservation": 9, "usd": 0.001192, "outcome": "timed out", "basis": "inferred", "record": "docs/sandbox/runs/sb-01M93KBGTY512GG3E62TD6TJE7.json", "by": "build_session"}
+{"entry": 11, "kind": "reserve", "at": "2026-12-05T17:20:06Z", "budget": "sandbox-test-runs", "usd": 0.007914, "command": "kiln sandbox", "ref": "sha256:9285a4ed92898ae4faefc75a8cbb001f9c408b392dbc16016f5b625792f55a37", "by": "build_session"}
+{"entry": 12, "kind": "settle", "at": "2026-12-05T17:20:40Z", "reservation": 11, "usd": 0.001775, "outcome": "exited 0", "basis": "inferred", "record": "docs/sandbox/runs/sb-01M93KGRMY098DNTP4E8G2N6ZE.json", "by": "build_session"}
