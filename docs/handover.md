@@ -261,8 +261,21 @@ change. Recommended.
      - (c) Before slice 6 gives the loop its Anthropic key, find out whether Modal can also
        filter name lookups, or use its address allowlist instead.
      - (d) A different sandbox provider. That is a shared-infrastructure choice, and a new sketch.
-   - *Recommended:* (a), then (c) before the loop gets its key. Take (b) only if (c) finds
-     nothing and the key's scope and short life are not enough.
+     - (e) Found after D-025, from Tom's question on 2026-12-05: keep the key out of the
+       sandbox. The loop's calls to Anthropic run outside it, and only the commands the loop
+       chooses run inside, so there is no key inside to take, and Anthropic need not be an
+       allowed host. This changes the charter's "spend-capped model key" in each sandbox
+       (`agents/coding-swarm.md`), so it is a design question for slice 6, once it is shown to
+       be practical.
+   - *Recommended:* (a) now. For slice 6, (e) if it is practical, since it removes the thing
+     worth taking; otherwise (c) before the loop gets its key. Take (b) only if neither works
+     and the key's scope and short life are not enough.
+   - *Why it matters, with evidence (Tom asked whether an attacker would need to target Kiln):*
+     no targeting is needed. Install-time code in a poisoned package sweeps up whatever keys it
+     finds, and has been seen sending them out by DNS. Instructions planted where agents read
+     work on any agent: Claude Code itself had this flaw, CVE-2025-55284, fixed in June 2025.
+     Answers coming back make it two-way, so a small first step can fetch its real instructions
+     at run time, out of sight of review (supported: published research; not tested here).
    - *Undo and silence:* it can be undone. Without an answer, `kiln sandbox check` keeps
      reporting the item as failed, and slice 6 does not give the loop a key.
    - *You approve:* the flag in `docs/decisions.md`, D-025.
