@@ -50,6 +50,7 @@ from typing import Any, cast
 from pydantic import SecretStr
 
 from kiln import spend
+from kiln.config import SandboxConfig
 from kiln.errors import KilnError
 from kiln.model import Record
 from kiln.sandbox import Credential, Run, RunRecord, SandboxRunner, cap_usd, lifetime
@@ -88,10 +89,10 @@ class Report(Record):
         return all(item.passed for item in self.items)
 
 
-def estimate(runner: SandboxRunner) -> float:
+def estimate(sandbox: SandboxConfig) -> float:
     """What the check can cost at most: its three runs at their caps."""
-    return 2 * cap_usd(runner.sandbox, PROBE_LIFETIME_SECONDS) + cap_usd(
-        runner.sandbox, CAP_LIFETIME_SECONDS
+    return round(
+        2 * cap_usd(sandbox, PROBE_LIFETIME_SECONDS) + cap_usd(sandbox, CAP_LIFETIME_SECONDS), 6
     )
 
 

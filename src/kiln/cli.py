@@ -383,11 +383,7 @@ def sandbox_check(
     try:
         config = load_config(root / config_path)
         settings = sandbox_module.settings(config)
-        bound = round(
-            sandbox_module.cap_usd(settings, sandbox_check_module.PROBE_LIFETIME_SECONDS)
-            + sandbox_module.cap_usd(settings, sandbox_check_module.CAP_LIFETIME_SECONDS),
-            6,
-        )
+        bound = sandbox_check_module.estimate(settings)
         typer.echo(f"Three sandboxes, up to ${bound:.4f} in all.")
         _budget_fits(config, budget, bound, root)
         if dry_run:

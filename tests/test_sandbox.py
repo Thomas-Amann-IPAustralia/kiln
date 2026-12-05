@@ -749,7 +749,7 @@ def test_the_self_check_passes_a_sandbox_that_keeps_to_what_it_was_given(
     assert [launch.hosts for launch in fake.launches] == [tuple(sorted(SANDBOX["egress"])), (), ()]
     made = runner(root, fake)
     caps = sum(cap_usd(made.sandbox, launch.lifetime_seconds) for launch in fake.launches)
-    assert sandbox_check.estimate(made) == pytest.approx(caps)
+    assert sandbox_check.estimate(made.sandbox) == pytest.approx(caps)
     assert records.check_spend(root) == []
     assert sandbox_check.CANARY_NAME not in os.environ
 
@@ -1194,6 +1194,21 @@ def test_sandbox_commands_refuse_without_a_choice_or_a_known_budget(repo_root: P
     result = invoke("sandbox", "check", "--budget", "unset", "--dry-run", "--root", str(repo_root))
     assert result.exit_code == 2
     assert "only Tom sets one" in result.output
+
+
+def test_the_check_prices_every_run_it_makes(repo_root: Path) -> None:
+    """Why: the dry run's bound is what Tom's budget is checked against before anything starts.
+    It is the check's own estimate, which a test above ties to the caps of every run the check
+    launches; a second sum here once missed the closed run (D-025)."""
+    result = invoke(
+        "sandbox", "check", "--budget", "sandbox-test-runs", "--dry-run", "--root", str(repo_root)
+    )
+    assert result.exit_code == 0, result.output
+    settings = KilnConfig.model_validate(
+        yaml.safe_load((repo_root / "config" / "kiln.yaml").read_text(encoding="utf-8"))
+    ).sandbox
+    assert settings is not None
+    assert f"up to ${sandbox_check.estimate(settings):.4f} in all" in result.output
 
 
 def test_a_run_record_round_trips(tmp_path: Path) -> None:
