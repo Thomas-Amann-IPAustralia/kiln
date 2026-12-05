@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M93MCBNBJM78HN6Y7QQ4A0QD",
+  "by": "verifier",
+  "purpose": "kiln verify: one check or verification step",
+  "budget": "sandbox-test-runs",
+  "reservation": 23,
+  "started": "2026-12-05T17:35:10Z",
+  "finished": "2026-12-05T17:35:13Z",
+  "elapsed_seconds": 2.708,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "-m",
+    "compileall",
+    "-q",
+    "src"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 60,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.004749,
+  "given": {
+    "files": 6,
+    "files_sha256": "c31ff6caf77d839194e0f149579bde7dab7d8f442b2677b518f7ab006b508fb1",
+    "hosts": [
+      "files.pythonhosted.org",
+      "pypi.org"
+    ],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "stopped_by_runner": false,
+  "stdout": "",
+  "stderr": "",
+  "truncated": false,
+  "usd": 0.000143,
+  "basis": "inferred"
+}

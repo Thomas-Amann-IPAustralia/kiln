@@ -1,0 +1,47 @@
+# Written by the verifier (`kiln verify`), never by hand: ADR-0027. G3 reads it, and
+# rechecks everything in it against git history except the commands' results.
+version: 2
+verified_by: verifier
+verified_on: '2026-12-05'
+runner: modal
+ref: main
+base: d04a617543b129e3a470f9da1757f736d09d2fa0
+commit: a26d5fbae8a5cb5cb921bd1e2182ede82ef5ade8
+tickets_sha256: sha256:135e02463212e6727fad2518dac22c1eeb8e35f30beb12caaf274629241e687e
+plan_sha256: sha256:5ddb99c530f58894587acd448ede41525d9d39d93ddbd7478730c6888d5e1bdb
+refused: []
+checks:
+- run:
+  - python3
+  - -m
+  - compileall
+  - -q
+  - src
+  exit_code: 0
+  problem: null
+  output: null
+  name: compiles
+  tripwire: null
+tickets:
+- id: TKT-0001
+  passes: true
+  steps:
+  - run:
+    - python3
+    - council/fitness/check_greeting.py
+    exit_code: 0
+    problem: null
+    output: null
+- id: TKT-0002
+  passes: false
+  steps:
+  - run:
+    - python3
+    - council/fitness/check_farewell.py
+    exit_code: 1
+    problem: null
+    output: |-
+      Traceback (most recent call last):
+        File "/work/council/fitness/check_farewell.py", line 5, in <module>
+          from greeting import farewell
+      ImportError: cannot import name 'farewell' from 'greeting' (/work/src/greeting.py)
