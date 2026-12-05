@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M93M3NX9WANDDGVZG2JPB2YM",
+  "by": "build_session",
+  "purpose": "kiln sandbox check: the cap run",
+  "budget": "sandbox-test-runs",
+  "reservation": 21,
+  "started": "2026-12-05T17:30:26Z",
+  "finished": "2026-12-05T17:30:48Z",
+  "elapsed_seconds": 21.218,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "-c",
+    "import time; time.sleep(3600)"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 20,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.002638,
+  "given": {
+    "files": 0,
+    "files_sha256": null,
+    "hosts": [],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": null,
+  "timed_out": true,
+  "stopped_by_runner": false,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nKeyboardInterrupt\n",
+  "truncated": false,
+  "usd": 0.00112,
+  "basis": "inferred"
+}

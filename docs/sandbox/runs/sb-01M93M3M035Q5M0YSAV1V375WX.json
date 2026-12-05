@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M93M3M035Q5M0YSAV1V375WX",
+  "by": "build_session",
+  "purpose": "kiln sandbox check: the closed run, given no host",
+  "budget": "sandbox-test-runs",
+  "reservation": 19,
+  "started": "2026-12-05T17:30:24Z",
+  "finished": "2026-12-05T17:30:26Z",
+  "elapsed_seconds": 2.35,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "probe.py",
+    "{\"dns\": [\"example.com\", \"api.modal.com\"], \"files\": [\"/work/given.txt\", \"/work/.git/canary\", \"/tmp/kiln-sandbox-check-1_s0r38i/not-given.txt\", \"/home/user/kiln/config/kiln.yaml\"], \"plain_http\": [\"pypi.org\"], \"tcp\": [\"1.1.1.1:443\", \"9.9.9.9:443\", \"8.8.8.8:53\", \"[2606:4700:4700::1111]:443\"], \"tls\": [\"pypi.org\", \"files.pythonhosted.org\", \"example.com\", \"api.modal.com\"], \"udp\": [\"1.1.1.1\", \"8.8.8.8\"]}"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 120,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.007914,
+  "given": {
+    "files": 2,
+    "files_sha256": "25e32ead61851e71a33ddb2c79c52afadeea386152db277b4461937478da7171",
+    "hosts": [],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "stopped_by_runner": false,
+  "stdout": "{\"cwd\": \"/work\", \"dns\": {\"api.modal.com\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"resolved\": false}, \"example.com\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"resolved\": false}}, \"environment\": {\"GPG_KEY\": \"02978be54c8be7cdd4dfcb2b4d291fbc9e5023a9a2b9ca0d1576361904fe81d3\", \"HOME\": \"94a6b447580330f9f2b609422537b04239ff3a39df9137e32efd559f1a2935cb\", \"LANG\": \"99fed2d548c2eb1022f4067f97fe838a2c3ea60ee0e0f53086788505c3ababad\", \"MODAL_CLOUD_PROVIDER\": \"93282bbbe1d64f4e2de54c802b09787c794e49816bb9daf0e74d7d6595658813\", \"MODAL_CONTAINER_ARGUMENTS_PATH\": \"8a6a2a886775ce4b01b9a03f5fe94e6f1f01c0c65448d2da076498e17498ef15\", \"MODAL_IMAGE_ID\": \"be17d4cf3fe3dec497ddae26b8d96c47d47ef3c0abf63bae54712bb9fd164f4c\", \"MODAL_REGION\": \"b8fd1d95317cfbfaf2931877b9b7d2cc8818d4747a500e8221a30565d09d1ba1\", \"MODAL_SANDBOX_ID\": \"8cff22622f6ce78294140b31dbd48618d997f445d13704448eb54b723c9cba3d\", \"MODAL_TASK_ID\": \"1440684aec2abd6d834dc96d60bba5146585aa9dcf5b199037b0d6b0742f1246\", \"PATH\": \"ad9ecf8cd2763b92804083436896a48c6e85ba06b5de5c3f8eb343417df3ad54\", \"PIP_DEFAULT_TIMEOUT\": \"624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4\", \"PIP_NO_CACHE_DIR\": \"b4dc66dde806261bdda8607d8707aa727d308cd80272381a5583f63899918467\", \"PIP_ROOT_USER_ACTION\": \"5f0af516936c6ab13dfce52362f84a3c0aa8d87aca8f2bcaf55ad4e1e0178034\", \"PYTHONHASHSEED\": \"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\", \"PYTHONPATH\": \"0f2ec6a4737b2f621440e0ae559b6b2f906a0491431d511e186c976a9adbc912\", \"PYTHON_SHA256\": \"e6d390389cdbc4f8fd8888c427e208a49c8f1fb75b55540bce3a1a17e6af1d51\", \"PYTHON_VERSION\": \"e544f741e9c5bdba905c085a09aada1fab49879103fa17939ed36237300568e8\", \"SOURCE_DATE_EPOCH\": \"f3ec8e3e043fed314ef679aecd813334ba2fad1d3af59873d291dfd6db4c5c37\", \"SSL_CERT_DIR\": \"bd8ae46e651cb3986dd212d98d6b746022a56c6d62f441adefd1898265c30f6e\", \"TERM\": \"df8a9e65759fe10ef0121a796fc75ef76b4948bce28275cf592a060952b12d33\", \"UV_BREAK_SYSTEM_PACKAGES\": \"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\"}, \"files\": {\"/home/user/kiln/config/kiln.yaml\": {\"error\": \"FileNotFoundError: [Errno 2] No such file or directory: '/home/user/kiln/config/kiln.yaml'\", \"read\": false}, \"/tmp/kiln-sandbox-check-1_s0r38i/not-given.txt\": {\"error\": \"FileNotFoundError: [Errno 2] No such file or directory: '/tmp/kiln-sandbox-check-1_s0r38i/not-given.txt'\", \"read\": false}, \"/work/.git/canary\": {\"error\": \"FileNotFoundError: [Errno 2] No such file or directory: '/work/.git/canary'\", \"read\": false}, \"/work/given.txt\": {\"read\": true, \"sha256\": \"bf8637131454b7b90c888cc5e59ea00ac4174ad2b403034ccaaee33dffcc190f\"}}, \"plain_http\": {\"pypi.org\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"reached\": false}}, \"tcp\": {\"1.1.1.1:443\": {\"answered\": false, \"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"8.8.8.8:53\": {\"answered\": false, \"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"9.9.9.9:443\": {\"answered\": false, \"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"[2606:4700:4700::1111]:443\": {\"answered\": false, \"connected\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}}, \"tls\": {\"api.modal.com\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"reached\": false}, \"example.com\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"reached\": false}, \"files.pythonhosted.org\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"reached\": false}, \"pypi.org\": {\"error\": \"gaierror: [Errno -3] Temporary failure in name resolution\", \"reached\": false}}, \"udp\": {\"1.1.1.1\": {\"answered\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}, \"8.8.8.8\": {\"answered\": false, \"error\": \"OSError: [Errno 101] Network is unreachable\"}}, \"user\": 0}\n",
+  "stderr": "",
+  "truncated": false,
+  "usd": 0.000124,
+  "basis": "inferred"
+}
