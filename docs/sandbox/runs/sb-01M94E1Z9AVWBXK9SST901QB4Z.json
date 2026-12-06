@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "sandbox_id": "sb-01M94E1Z9AVWBXK9SST901QB4Z",
+  "by": "build_session",
+  "purpose": "D-027: do the six government sites answer from Modal? Tom approved this run on 2026-12-06",
+  "budget": "sandbox-test-runs",
+  "reservation": 29,
+  "started": "2026-12-06T01:03:53Z",
+  "finished": "2026-12-06T01:04:17Z",
+  "elapsed_seconds": 24.037,
+  "app": "kiln-sandbox",
+  "image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "command": [
+    "python3",
+    "reach.py"
+  ],
+  "cpu_cores": 1.0,
+  "memory_mib": 2048,
+  "usd_per_second": {
+    "cpu_core": 0.00003942,
+    "memory_gib": 6.67e-6
+  },
+  "lifetime_seconds": 90,
+  "overhead_seconds": 30.0,
+  "cap_usd": 0.006332,
+  "given": {
+    "files": 1,
+    "files_sha256": "879b9d9b3b0b6ec5d1fde7227d91646c9c165cbd7ed78d34798d7ddfdf003b4d",
+    "hosts": [
+      "www.cyber.gov.au",
+      "www.digital.gov.au",
+      "www.finance.gov.au",
+      "www.industry.gov.au",
+      "www.naa.gov.au",
+      "www.protectivesecurity.gov.au"
+    ],
+    "credential": null,
+    "environment": []
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "stopped_by_runner": false,
+  "stdout": "{\"www.cyber.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.cyber.gov.au/\"}], \"www.digital.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.digital.gov.au/\"}], \"www.finance.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.finance.gov.au/\"}], \"www.industry.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.industry.gov.au/\"}], \"www.naa.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.naa.gov.au/\"}], \"www.protectivesecurity.gov.au\": [{\"error\": \"TimeoutError: The read operation timed out\", \"url\": \"https://www.protectivesecurity.gov.au/\"}]}\n",
+  "stderr": "",
+  "truncated": false,
+  "usd": 0.001269,
+  "basis": "inferred"
+}
