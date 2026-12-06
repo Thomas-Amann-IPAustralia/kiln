@@ -4,15 +4,16 @@ For the next Claude Code session. Read [`CLAUDE.md`](../CLAUDE.md) first. Build 
 asks for next. Two budgets are approved, and nothing else that spends money: $2 for second
 opinions ($0.38 spent) and $1 for slice 5's sandbox test runs ($0.0063 spent).
 
-**Status (2026-12-05):** phase 0. Tom approved the phase 0 sketch (D-010).
+**Status (2026-12-06):** phase 0. Tom approved the phase 0 sketch (D-010).
 
 - *On `main`:* slices 1 to 4 and 9, of 9, and D-021 to D-024. Slices 1 to 4 (D-011 to D-014)
   came in pull requests #3 to #5, slice 9 (D-015) with D-016 to D-020 in #6, and D-021 to D-024
   in #7.
 - *On this branch, `claude/affectionate-shannon-zw3l95`:* slice 5, the sandbox runner on Modal
   (D-025). Tom asked for it on 2026-12-05. It is built, and its check passes on Modal except for
-  one item: with any host given, a run can still send data out by DNS. That is put to Tom below.
-  The branch is not merged.
+  one item: with any host given, a run can still send data out by DNS. On 2026-12-06 Tom
+  accepted that as a limit, and chose how slice 6's sandbox holds the loop's keys (D-026,
+  CARD-0002). The branch is not merged.
 - *Branches:* GitHub holds only `main` and this branch, so the branches D-020 listed are gone.
 - *`main`'s protection:* a ruleset Tom added (ADR-0028). This session cannot read its settings,
   so which checks it requires is unverified.
@@ -23,7 +24,7 @@ what is planned and why, written at `9f9a138` on 2026-11-22. It is a dated snaps
 this note and `CLAUDE.md` stay authoritative, and it is not updated with each slice. It predates
 D-015 to D-019, so it shows slice 9 as planned.
 
-**Next free decision number: D-026**
+**Next free decision number: D-027**
 
 ## Where things stand
 
@@ -103,9 +104,9 @@ D-015 to D-019, so it shows slice 9 as planned.
     checked by name and value) and no variable. No byte passes to a host a run was not given.
     A run given no host reaches nothing, name lookups included. Modal stops a run at its
     lifetime. **With any host given, a run can look up any name, and a lookup's text reaches
-    that name's own servers:** a way out for data (flagged; "For Tom" item 1). The verifier
-    ran a synthetic solution on Modal: TKT-0001 passed, and TKT-0002 failed with its traceback
-    read back.
+    that name's own servers:** a way out for data, which Tom accepted as a limit (D-026). The
+    verifier ran a synthetic solution on Modal: TKT-0001 passed, and TKT-0002 failed with its
+    traceback read back.
   - *Spend:* $0.0063 of $1 over eleven runs. Modal's own figure for the same work is about a
     tenth of that, since Kiln settles at the hard limits.
   - *Checked:* 78 new tests. Every deliberate break of the new judgements was caught, five of
@@ -205,8 +206,8 @@ D-015 to D-019, so it shows slice 9 as planned.
     `www.cyber.gov.au`, `www.finance.gov.au`, `www.naa.gov.au` and `www.industry.gov.au` fail
     upstream with network access unrestricted; OAIC and the Ombudsman serve bot challenges. A probe
     from Modal, where the Researcher will run, is ready but not run: it needs the six hosts
-    allowed for one run, an allowlist entry ("For Tom" item 3). What still refuses then waits on
-    "For Tom" item 8 (D-016, D-020). Until each of the six keys is checked at its source, the set
+    allowed for one run, an allowlist entry ("For Tom" item 2). What still refuses then waits on
+    "For Tom" item 7 (D-016, D-020). Until each of the six keys is checked at its source, the set
     is not ready to run.
 15. **What slice 9 leaves for phase 1:** the runners for both sets, with the run-day check that
     refuses an unverified key or one older than 30 days; the judge's known-fault copies (SOP T9);
@@ -217,20 +218,22 @@ D-015 to D-019, so it shows slice 9 as planned.
     it out (a hard rule in the golden set). Once Tom approves a set, a card rests on its hash,
     so any edit lapses the approval loudly; adding `/evals/` to CODEOWNERS would also ask for his
     review on every change. A control-plane change, for a pull request when he wants it.
-17. **What the sandbox leaves for later** (D-025):
+17. **What the sandbox leaves for later** (D-025, D-026):
     - *Where a hijacked sandbox could reach past itself* (inferred from the design; Tom asked
       on 2026-12-06). Today it reaches nothing of Tom's: no credential of this machine is inside
       (observed), no file outside its folder (observed), and no host but PyPI's. Slice 6 adds
       two exits for its design to answer:
-      - the loop's commit, which carries its code into the solution's repository. A quietly
+      - the loop's commit. Kiln makes it from outside (D-026), so a hijack reaches no
+        repository, but it still carries the loop's code into the solution's. A quietly
         added backdoor that still passes the ticket's steps is the risk; the verifier checks
         behaviour asked for, not that nothing else was added.
       - its output, which agents outside read. Text planted there aims at an agent with real
         access, such as a session acting under Tom's GitHub account. Code reads exit codes;
         agents should read as little of the output as they need.
     - *A run with hosts can send data out by DNS,* and a handshake to any address on port 443
-      completes. That is for Tom ("For Tom" item 1). `kiln sandbox check` reports it as failed
-      until his answer is recorded.
+      completes. Tom accepted it as a limit (D-026). `kiln sandbox check` keeps reporting it as
+      failed, so it exits 2 while the limit stands; read its other items, which still pass or
+      fail on their own. It reopens with the Security Architect, in phase 2, as D-026 lists.
     - *Settlement is an upper bound,* about 8 to 12 times Modal's own figure. If a budget starts
       to bind, settle from Modal's per-sandbox stats a few minutes after a run. Those come from
       `Sandbox._experimental_stats` in the pinned client, an experimental API.
@@ -249,79 +252,24 @@ D-015 to D-019, so it shows slice 9 as planned.
 
 ## For Tom
 
-**This branch** holds slice 5 (D-025) and this handover, and no card. Merging it adopts slice 5's
-code and config, including the two hosts in its list (item 2). *Still yours to adopt, from
+**This branch** holds slice 5 (D-025), your answer on the lookup leak (D-026) and one card,
+[CARD-0002](cards/CARD-0002-keep-the-loop-s-keys-out-of-the-sandbox-and-accept-the.md).
+Merging it adopts slice 5's code and config, including the two hosts in its list (item 1), and
+approves the card: the charter's amended sandbox line. *Still yours to adopt, from
 D-020:* a start-of-session step in `CLAUDE.md` that takes the next free decision number above
 every branch `main` does not hold, so two sessions never take the same number. It is a rulebook
 change. Recommended.
 
-**From slice 5 (D-025). Item 1 blocks slice 6's loop getting its key; 2 and 3 block nothing.**
+**From slice 5 (D-025). Neither blocks anything.**
 
-1. **With a host given, a run can send data out by DNS. Accept that as a limit for now?**
-   - *What was found:* any run given a host (the package index, say) can look up any name. A
-     lookup's text reaches the servers of whoever owns that name, and their answer comes back,
-     so a run could send what it holds to anyone who runs a domain. No other byte gets out, and
-     a run given no host reaches nothing at all. D-005 A2 asked for the allowlist precisely to
-     close ways out like this, and Modal's allowlist leaves this one open.
-   - *Options:*
-     - (a) Accept it as a stated limit for now. Today no run with hosts holds anything worth
-       taking: the verifier gives no credential, and builds hold synthetic data only. No cost.
-     - (b) As (a), and give the verifier no network at all, using an image built with each
-       solution's packages already in it. A few cents per image, and some work in slice 6.
-     - (c) Before slice 6 gives the loop its Anthropic key, find out whether Modal can also
-       filter name lookups, or use its address allowlist instead.
-     - (d) A different sandbox provider. That is a shared-infrastructure choice, and a new sketch.
-     - (e) Found after D-025, from Tom's question on 2026-12-05: keep the key out of the
-       sandbox. The loop's calls to Anthropic run outside it, and only the commands the loop
-       chooses run inside, so there is no key inside to take, and Anthropic need not be an
-       allowed host. This changes the charter's "spend-capped model key" in each sandbox
-       (`agents/coding-swarm.md`), so it is a design question for slice 6, once it is shown to
-       be practical.
-     - (f) Found 2026-12-06 in the pinned client: Modal can add a stored key to requests to a
-       named host from outside the sandbox (`_experimental_outbound_policy`; "Secret values
-       never enter the Sandbox"). The loop stays inside and holds a placeholder. It is
-       experimental, needs a secret stored in Modal by name, and is untested here. Code inside
-       could still use the key while the run lasts, within its spending cap, but not take it.
-     - Closing the hole outright combines (b) and (e): no network inside at all, packages from
-       an image built from the lockfile beforehand with wheels only (`uv sync --frozen
-       --no-build`, so no package's own code runs while the build has network), and the loop's
-       calls to Anthropic and to documentation made outside. Every byte that reaches the
-       sandbox then passes through Kiln's side, where it can be recorded.
-   - *Recommended:* (a) now, while runs hold nothing. For slice 6, the full fix: no network
-     inside, and both of the loop's keys, Anthropic's and GitHub's, kept outside, with Kiln's
-     side copying the loop's changed files out and committing them. Tom said on 2026-12-06 that
-     his concern is a hijacked sandbox being used against the rest of his code, more than the
-     key leaking. (e) and (f) protect only the key, so neither answers that.
-   - *Fallback, if the full fix proves heavy:* (f) for Anthropic's key, with no GitHub key and
-     no GitHub host inside; Kiln's side commits the files the loop changed. A hijacked sandbox
-     then reaches no repository; the lookup leak stays open, carrying out only the loop's own
-     code and synthetic data, and letting instructions in unseen.
-   - *Considered on 2026-12-06 and not recommended:* (f) for both keys, plus watching for heavy
-     lookup traffic to one domain.
-     - Modal shows Kiln no sandbox's lookups (observed: nothing in the pinned client or its API
-       definitions; its DNS records are for custom web domains), and code inside runs as root,
-       so a counter inside could be switched off.
-     - A key, or a set of instructions coming in, is a few lookups, under any threshold.
-     - It would alert after the run had ended, and someone would have to respond.
-     - A GitHub key added outside can still be used from inside while the run lasts, through
-       the allowed host, where it looks like normal work.
-   - *Why it matters, with evidence (Tom asked whether an attacker would need to target Kiln):*
-     no targeting is needed. Install-time code in a poisoned package sweeps up whatever keys it
-     finds, and has been seen sending them out by DNS. Instructions planted where agents read
-     work on any agent: Claude Code itself had this flaw, CVE-2025-55284, fixed in June 2025.
-     Answers coming back make it two-way, so a small first step can fetch its real instructions
-     at run time, out of sight of review (supported: published research; not tested here).
-   - *Undo and silence:* it can be undone. Without an answer, `kiln sandbox check` keeps
-     reporting the item as failed, and slice 6 does not give the loop a key.
-   - *You approve:* the flag in `docs/decisions.md`, D-025.
-2. **The hosts every sandbox run may reach: `pypi.org` and `files.pythonhosted.org`. Keep them?**
+1. **The hosts every sandbox run may reach: `pypi.org` and `files.pythonhosted.org`. Keep them?**
    - *What this is:* Python's package index, the "packages" in the charter's "open for packages
      and documentation". No documentation host is listed: name one when an agent needs it.
    - *Undo and silence:* it can be undone. Merging this branch adopts the two hosts; say no, and
      the list is emptied.
    - *Recommended:* keep both.
    - *You approve:* `config/kiln.yaml`, `sandbox.egress`, at this branch's head.
-3. **Run the probe of the six government sites from Modal?**
+2. **Run the probe of the six government sites from Modal?**
    - *What it is:* one sandbox run, about $0.002 of the $1. It allows those six hosts for that
      run only, and asks each for its home page: a reachability check that works around nothing
      (D-020).
@@ -332,15 +280,21 @@ change. Recommended.
 
 **For the next step.**
 
-4. **Slice 6, the thin path,** is next. One sample brief goes end to end, a loop implements one
-   ticket in the sandbox, and the verifier sets its pass. It needs:
-   - an Anthropic key for the loop, saved in the environment's settings, never in chat;
-   - a budget (the sketch says about a dollar);
-   - item 1 answered before the loop holds its key.
+3. **Slice 6, the thin path,** is next. One sample brief goes end to end, a loop implements one
+   ticket in the sandbox, and the verifier sets its pass. It builds the design you chose
+   (D-026, CARD-0002): Modal adds the loop's Anthropic key to its requests from outside the
+   sandbox, the sandbox gets no GitHub key and cannot reach GitHub, and Kiln commits the files
+   the loop changed. It needs:
+   - an Anthropic key for the loop, with a spending cap, saved by you in Modal as a named
+     secret, never in chat. Modal's outbound policy reads it there, so no session holds it;
+   - a budget (the sketch says about a dollar).
+
+   Its first step tries Modal's outbound policy, which is experimental and untested here. If it
+   does not work, D-026 reopens before the loop holds a key.
 
 **Due now, blocking nothing in phase 0.**
 
-5. **How approvals and passes are made unforgeable** (ADR-0028), before any loop runs unattended.
+4. **How approvals and passes are made unforgeable** (ADR-0028), before any loop runs unattended.
    Both are files any agent working as you could write. Options: (a) a separate GitHub identity
    for agents, a GitHub App the sessions push as, so the ruleset lets only your account merge;
    (b) signatures, your approvals with a key on your own device, and the verifier's records with
@@ -370,17 +324,17 @@ change. Recommended.
 
 **Before phase 1 runs anything.** None blocks slice 5.
 
-6. **Approve the Researcher's golden questions and their pass rule?** File
+5. **Approve the Researcher's golden questions and their pass rule?** File
    `evals/golden-questions/researcher-first-slice.md`. *Recommended: approve.* Six keys stay
-   unverified until item 8 is settled, so the set cannot run before then whatever you answer.
+   unverified until item 7 is settled, so the set cannot run before then whatever you answer.
    (D-015)
-7. **Approve the baseline protocol and its thresholds?** File
+6. **Approve the baseline protocol and its thresholds?** File
    `evals/baseline/council-vs-single-session.md`: the Council wins only with no floor lost, a
    10-point lead on points covered, 2 of 3 pairwise wins and no loss, at most 3 times the cost
    and 2 times the time. *Recommended: approve, with one run per brief;* two runs per brief
    would halve the chance one bad run decides a brief, at twice the cost. It runs on the three
-   sample briefs, so answering it answers item 19 too. (D-015)
-8. **Sources a site will not serve to an agent, and sources you add by hand.** Two findings meet
+   sample briefs, so answering it answers item 18 too. (D-015)
+7. **Sources a site will not serve to an agent, and sources you add by hand.** Two findings meet
    here.
    - *Six golden keys are unverified* (D-015): the DTA, PSPF and ASD sites refuse this cloud
      environment, and OAIC's and the Ombudsman's serve bot challenges (open item 14).
@@ -396,7 +350,7 @@ change. Recommended.
      *Recommended: yes.*
    - *Together,* the rule rules out D-015's fallback, an agent session on your own computer, for
      any site that refuses automated access by design. *Recommended (D-020):* check from Modal
-     whether the DTA, PSPF and ASD sites answer at all (item 3, ready to run), a reachability
+     whether the DTA, PSPF and ASD sites answer at all (item 2, ready to run), a reachability
      check that works around nothing; for any that still refuse, you save the pages by hand, and
      the keys are checked against your copies, recorded as added by you.
 
@@ -405,36 +359,37 @@ change. Recommended.
 
 **These can wait.** Nothing is built on them until you answer.
 
-9. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
+8. **The charter's layout line for tickets.** `agents/coding-swarm.md` says `tickets.json` holds
    "tickets with passes flags". The passes now live in `build.yaml`, which only the verifier
    writes, so the file you approve at G2 never changes when a ticket passes. *Recommended: amend
-   the line to say so.* (D-014)
-10. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
+   the line to say so.* (D-014) That page is what CARD-0002 rests on, so the amendment comes with
+   a card that supersedes it.
+9. **The gate table** in `docs/charter/operating-model.md` was rebuilt from text; four places
    are marked *inferred*. Correct? The gates now run on that reading, plus three more inferred
    readings in D-012: G0 needs hypotheses covering D, V and F; G1 does not yet need the
    profile's `unknown`s resolved; G3 needs every ticket passing by the verifier's record. (D-003)
-11. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
+10. **The six draft exit tests** in `docs/charter/build-plan.md`: confirm, or send the
    originals. (D-003)
-12. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
-   slice 7; later an Anthropic key and `BRAVE_API_KEY`. (D-004)
-13. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
+11. **Secrets, before the session that needs them:** `NEON_DATABASE_URL` and the R2 keys for
+   slice 7; later `BRAVE_API_KEY`. The Anthropic key for slice 6 goes in Modal (item 3). (D-004)
+12. **A Langfuse project for Kiln.** The session's keys point at `data-expert-agent`.
     *Recommended: a new one.* (D-005 F1)
-14. **Four design rulings from D-005:** real-world results come back as de-identified
+13. **Four design rulings from D-005:** real-world results come back as de-identified
     aggregates (R2); provenance, not screening, guards tripwire 1 (R4); files are the record
     and Postgres an index (F2); and the reading of the charter's rules on silence (R5).
     *Recommended: yes to each.*
-15. **An allowance for exploration,** beyond the sandbox's test budget. $1.62 of the
+14. **An allowance for exploration,** beyond the sandbox's test budget. $1.62 of the
     second-opinion budget is unspent; it is kept for that purpose.
-16. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
+15. **Evaluation policy:** the SOP chooses models on the test split (§20.5) but says "choose on
     dev, report on test". *Recommended: choose on dev, always.* (D-007)
-17. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
-18. **How you merge.** You used "Create a merge commit" for pull requests #2 to #5; keep to it,
+16. **The model heuristics** in `CLAUDE.md` are the SOP's table. Still yours?
+17. **How you merge.** You used "Create a merge commit" for pull requests #2 to #5; keep to it,
     or "Squash and merge". "Rebase and merge" can make `kiln approvals` report an approval as
     lapsed when it is not: safe, but noise. The ruleset can allow only the first two. (D-011)
-19. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
-    evaluation set, or ask for changes. Needed before phase 1's first run, not before; item 7
+18. **The three sample briefs** in `evals/sample-briefs/`: approve them as the chair's first
+    evaluation set, or ask for changes. Needed before phase 1's first run, not before; item 6
     answers it too.
-20. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
+19. **Two risks found in slice 3, for your awareness.** Nothing is needed unless you disagree.
     (D-013)
     - *Trivy, which the charter names, shipped a malicious release in March 2026*
       (CVE-2026-33634) that stole CI credentials. Kiln builds a later version from source,

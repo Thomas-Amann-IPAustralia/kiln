@@ -60,7 +60,12 @@ A loop queries the constraints that apply to its ticket rather than loading ever
 
 - Start with one sequential loop per repository. Fan out to parallel loops only for tickets with no blocking edges, once a single loop is reliable.
 - Run HITL only while a loop prompt is new. After that, AFK is the default, always with an iteration cap and a spend cap.
-- Each sandbox gets a repo-scoped, short-lived GitHub token and a spend-capped model key. Network access is open for packages and documentation, and closed to live systems.
+- A sandbox holds no GitHub token and no model key, and cannot reach GitHub. The loop's spend-capped model key is added to its requests outside the sandbox, and Kiln commits the files the loop changed, from outside it. Network access is open for packages and documentation, and closed to live systems.
 - A tripwire stops the affected path and asks Tom. The loop carries on with other tickets.
 - `contracts/`, `fitness/` and each ticket's verification steps are read-only to loops. A loop that needs one changed raises a typed question (ADR-0027).
 - No loop or agent merges a pull request. Tom's merge is the human review (ADR-0028).
+
+> **Changed from the seed (D-026).** The seed gave each sandbox a repo-scoped, short-lived
+> GitHub token and a spend-capped model key. Tom chose to keep both out, so a hijacked sandbox
+> reaches no repository and cannot take the key. A run given any host can still look up any
+> name, which can carry data out; Tom accepted that as a limit (D-025, D-026).

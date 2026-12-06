@@ -1588,3 +1588,69 @@ for the verifier's smoke test. The `docs-second-opinion` budget is unchanged at 
 - Open item 8's first part is closed: the verifier has a sandbox.
 - Open item 14 now waits on one more answer from Tom: whether to run the probe.
 - Slices 6 to 8 remain.
+
+## D-026 — Tom keeps the loop's keys out of the sandbox, and accepts the lookup leak as a limit (2026-12-06)
+
+**Context.** D-025 found that a sandbox run given any host can look up any name. A lookup's text
+reaches that name's own servers and their answer comes back, so a run can send data out and take
+instructions in. It went to Tom as the handover's "For Tom" item 1. His questions on 2026-12-05
+and 2026-12-06 moved it on: his concern is a hijacked sandbox being used against the rest of his
+code, more than the key leaking. Two more options were found in answering them, (e) and (f) in
+the handover: the loop's calls to Anthropic made outside, and Modal adding the key from outside.
+Watching lookup volume was considered and not recommended (the card says why). The full fix, no
+network inside, was recommended; the middle option was the fallback.
+
+Tom: "Alright, I think I'd like to go with the middle option. We'll include that as part of the
+Slice 6 build. I'm reluctant to impede the processes by being overprotective. Once we build the
+security agent we can ask it's opinion on the matter."
+
+**Decision (Tom: policy and risk, and a charter amendment).**
+
+1. The lookup leak is accepted as a stated limit, for slice 5 and for slice 6.
+2. Slice 6 builds the middle option:
+   - the loop's Anthropic key stays outside the sandbox. Modal adds it to the loop's requests to
+     Anthropic's API (`_experimental_outbound_policy` in the pinned client), and the loop holds a
+     placeholder;
+   - the sandbox gets no GitHub key, and GitHub is not an allowed host;
+   - Kiln's side copies out the files the loop changed, and commits them.
+3. The charter's sandbox line (`docs/charter/agents/coding-swarm.md`, "Limits") changes to match,
+   with a note naming this entry. It said each sandbox gets a repo-scoped, short-lived GitHub
+   token and a spend-capped model key.
+
+[CARD-0002](cards/CARD-0002-keep-the-loop-s-keys-out-of-the-sandbox-and-accept-the.md)
+holds the question, the five options and Tom's answer. It rests on the amended charter page, so
+a later change to that page needs a card that supersedes it.
+
+**What it covers, and what it leaves (Claude).**
+
+- *A hijacked sandbox reaches no repository:* it holds no GitHub key and has no route to GitHub
+  (inferred from the design; slice 6's check should show it).
+- *Code inside can use the Anthropic key while the run lasts,* within the key's spending cap, but
+  cannot take it. Modal's docstring says "Secret values never enter the Sandbox" (authoritative for
+  the client; untested here).
+- *The lookup leak stays open.* It can carry out the loop's own code and the synthetic data builds
+  use, and let instructions in unseen. A backdoor quietly added to the solution remains the worst
+  case: the verifier checks the behaviour a ticket asks for, not that nothing else was added
+  (handover open item 17).
+- *The check is unchanged.* `kiln sandbox check` keeps reporting "no name lookup or connection
+  reaches a host the run was not given" as failed, so its exit code is 2 while the limit stands.
+  Weakening the item would hide a fix as well as a regression; each other item still passes or
+  fails on its own, so read the items, not the exit code alone.
+
+**Not checked.** Modal's outbound policy is experimental. It takes a secret stored in Modal by
+name, not one passed from Kiln, and has not been run here. Slice 6 tries it first, inside its
+own budget; if it does not work, this reopens.
+
+**Reopens** when any of these happens:
+
+- the Security Architect is built (phase 2), and is asked for its opinion, as Tom said;
+- Modal's outbound policy proves unusable in slice 6, or changes in a later client;
+- a run is to hold anything that is not synthetic, or a key without a spending cap;
+- Modal, or another provider, offers lookup filtering.
+
+**Spend:** $0. The `sandbox-test-runs` budget is unchanged at $0.006293 of $1.
+
+**Consequences.**
+
+- The handover's "For Tom" item 1 is closed, and the slice 6 item carries the design.
+- Open item 17 records the leak as accepted.
