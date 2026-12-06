@@ -292,6 +292,19 @@ change. Recommended.
      side copying the loop's changed files out and committing them. Tom said on 2026-12-06 that
      his concern is a hijacked sandbox being used against the rest of his code, more than the
      key leaking. (e) and (f) protect only the key, so neither answers that.
+   - *Fallback, if the full fix proves heavy:* (f) for Anthropic's key, with no GitHub key and
+     no GitHub host inside; Kiln's side commits the files the loop changed. A hijacked sandbox
+     then reaches no repository; the lookup leak stays open, carrying out only the loop's own
+     code and synthetic data, and letting instructions in unseen.
+   - *Considered on 2026-12-06 and not recommended:* (f) for both keys, plus watching for heavy
+     lookup traffic to one domain.
+     - Modal shows Kiln no sandbox's lookups (observed: nothing in the pinned client or its API
+       definitions; its DNS records are for custom web domains), and code inside runs as root,
+       so a counter inside could be switched off.
+     - A key, or a set of instructions coming in, is a few lookups, under any threshold.
+     - It would alert after the run had ended, and someone would have to respond.
+     - A GitHub key added outside can still be used from inside while the run lasts, through
+       the allowed host, where it looks like normal work.
    - *Why it matters, with evidence (Tom asked whether an attacker would need to target Kiln):*
      no targeting is needed. Install-time code in a poisoned package sweeps up whatever keys it
      finds, and has been seen sending them out by DNS. Instructions planted where agents read
