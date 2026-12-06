@@ -212,8 +212,8 @@ sandbox:
   overhead_seconds: 30
   # The hosts a run may send data to: TLS on port 443 to these names. The charter opens the
   # network "for packages and documentation" (coding-swarm.md); these are Python's package index.
-  # A run given any host can still look up any name, which carries data out (D-025). Adding a
-  # host is Tom's decision (AGENTS.md, "Policy").
+  # A run given any host can still look up any name, which carries data out (D-025). Tom kept
+  # these two (D-027); adding a host is his decision (AGENTS.md, "Policy").
   egress: [pypi.org, files.pythonhosted.org]
   # A run's one credential must expire within this many minutes of the run's start.
   credential_max_minutes: 60

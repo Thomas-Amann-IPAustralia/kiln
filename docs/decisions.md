@@ -1654,3 +1654,57 @@ own budget; if it does not work, this reopens.
 
 - The handover's "For Tom" item 1 is closed, and the slice 6 item carries the design.
 - Open item 17 records the leak as accepted.
+
+## D-027 — Tom keeps the two package hosts; the six government sites refuse Modal too; where the loop's key goes (2026-12-06)
+
+**Context.** The handover put two questions from slice 5 to Tom: keep `pypi.org` and
+`files.pythonhosted.org` as the hosts every sandbox run may reach, and run the probe of the six
+government sites from Modal. Tom: "1. Yes 2. Yes". He also asked for "a short, click-by-click
+instruction on how/where" to save the loop's Anthropic key in Modal (D-026).
+
+**Decision 1 (Tom: policy).** The two hosts stay in `config/kiln.yaml`, `sandbox.egress`. They
+take effect when Tom merges this branch. No card was written: a card rests on whole files, and
+`config/kiln.yaml` changes with every slice, so its approval would lapse at the next unrelated
+edit. His answer is recorded here instead, as D-023's and D-024's were.
+
+**Decision 2 (Tom: money).** One sandbox run, approved within the $1 `sandbox-test-runs`
+budget.
+
+| Run | Given | Result |
+| --- | --- | --- |
+| `sb-01M94E1Z9AVWBXK9SST901QB4Z` | `reach.py` (`docs/sandbox/exploration/4-government-sites/`); the six hosts, nothing else | All six: "TimeoutError: The read operation timed out", after 20 s. Exited 0 in 24.0 s; $0.001269 |
+
+- *What it shows:* each site let the sandbox open a secure connection, then never answered the
+  request (inferred: Python's text for a stalled handshake is "The handshake operation timed
+  out", and for a host outside the allowlist the connection is reset, D-025). From Claude Code's
+  cloud environment the same probe gets the same result.
+- *What it does not show:* why. Bot protection that holds requests from data-centre addresses,
+  or from a client that is not a browser, would look like this (assumed). Finding out would
+  mean changing the client's identity, which works around a block (D-020), so it was not tried.
+- *Consequence:* the six golden keys stay unverified, and no Kiln path reaches these sites today.
+  What remains is the handover's item on sources a site will not serve to an agent: Tom saves
+  the pages by hand, and the keys are checked against his copies, recorded as added by him
+  (recommended in D-020).
+
+**Where the loop's key goes (Claude; a contract, settled before slice 6 consumes it).**
+
+- *In Anthropic's Console:* a workspace of its own, `kiln-loop`, with a monthly spend limit, and
+  the loop's key scoped to it. Anthropic's documentation says a limit on the default workspace
+  "might not count or stop some usage", and that at a workspace's limit requests return HTTP 400,
+  "You have reached your specified workspace API usage limits" (authoritative:
+  `platform.claude.com/docs/en/api/rate-limits`, read 2026-12-06). Whether a key scoped to a
+  workspace is bound by its limit is not stated there (inferred from the error's wording).
+- *In Modal:* a secret named `kiln-loop-anthropic` in the environment `main`, the workspace's only
+  one (observed), holding one key, `ANTHROPIC_API_KEY`. Modal's outbound policy reads it by name
+  and adds it to requests to Anthropic's API as `$ANTHROPIC_API_KEY` (the pinned client's
+  `_outbound_policy.py`); it accepts named secrets only.
+- Kiln checks that the secret exists by name (`modal secret list`), never its value.
+
+**Spend:** $0.001269 of the $1 `sandbox-test-runs` budget, one run, no failed run. That budget
+stands at $0.007562 of $1. The `docs-second-opinion` budget is unchanged at $0.3792 of $2.
+
+**Consequences.**
+
+- The handover's "For Tom" items on the hosts and the probe are closed.
+- Open item 14 records the result, and waits on the item on sources Tom adds by hand.
+- Slice 6's item names the secret and the workspace.

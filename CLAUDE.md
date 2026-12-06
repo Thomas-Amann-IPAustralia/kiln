@@ -32,7 +32,7 @@ Tom approved the phase 0 sketch,
 D-015), and treat the sketch as approved and frozen. Two budgets are Tom's:
 
 - $2 for a second opinion on the docs ($0.38 spent, D-007);
-- $1 for slice 5's sandbox test runs ($0.0063 spent, D-025).
+- $1 for slice 5's sandbox test runs ($0.0076 spent, D-025, D-027).
 
 **No other paid call is approved.**
 
