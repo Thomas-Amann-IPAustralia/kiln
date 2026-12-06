@@ -218,6 +218,16 @@ D-015 to D-019, so it shows slice 9 as planned.
     so any edit lapses the approval loudly; adding `/evals/` to CODEOWNERS would also ask for his
     review on every change. A control-plane change, for a pull request when he wants it.
 17. **What the sandbox leaves for later** (D-025):
+    - *Where a hijacked sandbox could reach past itself* (inferred from the design; Tom asked
+      on 2026-12-06). Today it reaches nothing of Tom's: no credential of this machine is inside
+      (observed), no file outside its folder (observed), and no host but PyPI's. Slice 6 adds
+      two exits for its design to answer:
+      - the loop's commit, which carries its code into the solution's repository. A quietly
+        added backdoor that still passes the ticket's steps is the risk; the verifier checks
+        behaviour asked for, not that nothing else was added.
+      - its output, which agents outside read. Text planted there aims at an agent with real
+        access, such as a session acting under Tom's GitHub account. Code reads exit codes;
+        agents should read as little of the output as they need.
     - *A run with hosts can send data out by DNS,* and a handshake to any address on port 443
       completes. That is for Tom ("For Tom" item 1). `kiln sandbox check` reports it as failed
       until his answer is recorded.
@@ -277,9 +287,11 @@ change. Recommended.
        --no-build`, so no package's own code runs while the build has network), and the loop's
        calls to Anthropic and to documentation made outside. Every byte that reaches the
        sandbox then passes through Kiln's side, where it can be recorded.
-   - *Recommended:* (a) now. For slice 6, (e) if it is practical, since it removes the thing
-     worth taking; otherwise (c) before the loop gets its key. Take (b) only if neither works
-     and the key's scope and short life are not enough.
+   - *Recommended:* (a) now, while runs hold nothing. For slice 6, the full fix: no network
+     inside, and both of the loop's keys, Anthropic's and GitHub's, kept outside, with Kiln's
+     side copying the loop's changed files out and committing them. Tom said on 2026-12-06 that
+     his concern is a hijacked sandbox being used against the rest of his code, more than the
+     key leaking. (e) and (f) protect only the key, so neither answers that.
    - *Why it matters, with evidence (Tom asked whether an attacker would need to target Kiln):*
      no targeting is needed. Install-time code in a poisoned package sweeps up whatever keys it
      finds, and has been seen sending them out by DNS. Instructions planted where agents read
