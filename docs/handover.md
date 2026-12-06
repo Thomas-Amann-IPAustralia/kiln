@@ -267,6 +267,16 @@ change. Recommended.
        allowed host. This changes the charter's "spend-capped model key" in each sandbox
        (`agents/coding-swarm.md`), so it is a design question for slice 6, once it is shown to
        be practical.
+     - (f) Found 2026-12-06 in the pinned client: Modal can add a stored key to requests to a
+       named host from outside the sandbox (`_experimental_outbound_policy`; "Secret values
+       never enter the Sandbox"). The loop stays inside and holds a placeholder. It is
+       experimental, needs a secret stored in Modal by name, and is untested here. Code inside
+       could still use the key while the run lasts, within its spending cap, but not take it.
+     - Closing the hole outright combines (b) and (e): no network inside at all, packages from
+       an image built from the lockfile beforehand with wheels only (`uv sync --frozen
+       --no-build`, so no package's own code runs while the build has network), and the loop's
+       calls to Anthropic and to documentation made outside. Every byte that reaches the
+       sandbox then passes through Kiln's side, where it can be recorded.
    - *Recommended:* (a) now. For slice 6, (e) if it is practical, since it removes the thing
      worth taking; otherwise (c) before the loop gets its key. Take (b) only if neither works
      and the key's scope and short life are not enough.
