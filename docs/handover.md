@@ -186,6 +186,16 @@ D-015 to D-019, so it shows slice 9 as planned.
     it out (a hard rule in the golden set). Once Tom approves a set, a card rests on its hash,
     so any edit lapses the approval loudly; adding `/evals/` to CODEOWNERS would also ask for his
     review on every change. A control-plane change, for a pull request when he wants it.
+17. **Tools for the Security Architect to investigate** (Tom, 2026-12-23): OpenVAS, Metasploit,
+    FruityWifi and Cobalt Strike. A list to look into in its first slice (phase 2), not an
+    adoption: nothing is installed, run or added to the charter. To weigh then (assumed, not yet
+    checked at source):
+    - OpenVAS is a vulnerability scanner; Metasploit and Cobalt Strike are offensive testing
+      tools; FruityWifi audits wireless networks.
+    - Running any of them against a real system is an action outside the sandbox, so it needs
+      Tom's approval first (tripwire 3), and the system owner's written authority.
+    - Cobalt Strike is commercial and licensed, so it also needs a money decision. Check that
+      FruityWifi is still maintained.
 
 ## For Tom
 
